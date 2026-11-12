@@ -1,0 +1,481 @@
+using UnityEngine;
+
+namespace JikkoToiro
+{
+    public class StageDef
+    {
+        public Gem paintGem;
+        public string title;
+        public string hint;
+        public Vector3 spawn = new Vector3(0f, 0.05f, 1f);
+        public float spawnYaw;
+        public bool dark;
+        public bool allowBleach = true;
+    }
+
+    /// <summary>
+    /// β版 全10ステージ(1色1ステージ)をコードで組み立てる。
+    /// 並び順はオパール(総まとめ)を最後に置く以外は仮。
+    /// </summary>
+    public static class Stages
+    {
+        public const int Count = 10;
+
+        /// <summary>ステージ選択画面などで使う各ステージの色。</summary>
+        public static readonly Gem[] Order =
+        {
+            Gem.Ruby, Gem.Sapphire, Gem.Emerald, Gem.Garnet, Gem.Topaz,
+            Gem.Amethyst, Gem.Diamond, Gem.Onyx, Gem.Pearl, Gem.Opal,
+        };
+
+        static Transform root;
+
+        static readonly Color FloorCol = new Color(0.42f, 0.39f, 0.36f);
+        static readonly Color WallCol = new Color(0.30f, 0.33f, 0.40f);
+        static readonly Color IceCol = new Color(0.70f, 0.90f, 1.00f, 0.75f);
+        static readonly Color WoodCol = new Color(0.55f, 0.33f, 0.15f);
+        static readonly Color DoorCol = new Color(0.20f, 0.20f, 0.24f);
+        static readonly Color GlassCol = new Color(0.70f, 0.90f, 1.00f, 0.18f);
+
+        public static StageDef Build(int index, Transform stageRoot)
+        {
+            root = stageRoot;
+            switch (index)
+            {
+                case 0: return Ruby();
+                case 1: return Sapphire();
+                case 2: return Emerald();
+                case 3: return Garnet();
+                case 4: return Topaz();
+                case 5: return Amethyst();
+                case 6: return Diamond();
+                case 7: return Onyx();
+                case 8: return Pearl();
+                default: return Opal();
+            }
+        }
+
+        // ================================================================ 部品ヘルパー
+        static GameObject Box(string name, Vector3 center, Vector3 size, Color col, float rotY = 0f, bool collider = true)
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            g.name = name;
+            g.transform.SetParent(root, false);
+            g.transform.position = center;
+            g.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
+            g.transform.localScale = size;
+            g.GetComponent<Renderer>().sharedMaterial = col.a < 0.99f ? Mat.MakeTransparent(col) : Mat.Make(col);
+            if (!collider) Object.DestroyImmediate(g.GetComponent<Collider>());
+            return g;
+        }
+
+        /// <summary>床。上面の高さ = top。</summary>
+        static GameObject Floor(float x0, float x1, float z0, float z1, float top = 0f)
+            => Box("Floor", new Vector3((x0 + x1) / 2f, top - 0.5f, (z0 + z1) / 2f), new Vector3(x1 - x0, 1f, z1 - z0), FloorCol);
+
+        /// <summary>壁。範囲指定(y0〜y1)。</summary>
+        static GameObject Wall(float x0, float x1, float z0, float z1, float y1, float y0 = 0f)
+            => Box("Wall", new Vector3((x0 + x1) / 2f, (y0 + y1) / 2f, (z0 + z1) / 2f), new Vector3(x1 - x0, y1 - y0, z1 - z0), WallCol);
+
+        /// <summary>四方を囲む壁。</summary>
+        static void Enclose(float x0, float x1, float z0, float z1, float h)
+        {
+            Wall(x0 - 1f, x0, z0 - 1f, z1 + 1f, h);
+            Wall(x1, x1 + 1f, z0 - 1f, z1 + 1f, h);
+            Wall(x0, x1, z0 - 1f, z0, h);
+            Wall(x0, x1, z1, z1 + 1f, h);
+        }
+
+        static Paintable Paint(GameObject g, Gem initial = Gem.None)
+        {
+            var p = g.AddComponent<Paintable>();
+            p.SetGem(initial);
+            return p;
+        }
+
+        static Paintable Block(Vector3 center, Vector3 size, Gem initial = Gem.None, float rotY = 0f)
+            => Paint(Box("Block", center, size, GemData.Colorless, rotY), initial);
+
+        static Paintable Crate(Vector3 center, float size, Gem initial = Gem.None)
+        {
+            var g = Box("Crate", center, Vector3.one * size, GemData.Colorless);
+            var rb = g.AddComponent<Rigidbody>();
+            rb.mass = 1f;
+            rb.linearDamping = 1.5f;
+            rb.constraints = RigidbodyConstraints.FreezeRotation;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            return Paint(g, initial);
+        }
+
+        static GameObject Meltable(string name, Vector3 center, Vector3 size, Color col)
+        {
+            var g = Box(name, center, size, col);
+            g.AddComponent<Meltable>();
+            return g;
+        }
+
+        static void Water(float x0, float x1, float z0, float z1)
+        {
+            Box("Water", new Vector3((x0 + x1) / 2f, -0.3f, (z0 + z1) / 2f), new Vector3(x1 - x0, 0.1f, z1 - z0), new Color(0.1f, 0.35f, 0.7f, 0.6f), 0f, false);
+            Box("WaterBed", new Vector3((x0 + x1) / 2f, -3.5f, (z0 + z1) / 2f), new Vector3(x1 - x0, 1f, z1 - z0), new Color(0.05f, 0.12f, 0.2f));
+            var trig = Box("WaterKill", new Vector3((x0 + x1) / 2f, -1.6f, (z0 + z1) / 2f), new Vector3(x1 - x0, 2.9f, z1 - z0), Color.clear);
+            trig.GetComponent<Renderer>().enabled = false;
+            trig.GetComponent<Collider>().isTrigger = true;
+            trig.AddComponent<KillZone>();
+            trig.AddComponent<WaterVolume>().iceTopY = 0f;
+        }
+
+        static void Goal(Vector3 pos, Gem g)
+        {
+            Box("GoalBase", pos + Vector3.down * 0.95f, new Vector3(1.6f, 0.1f, 1.6f), new Color(0.9f, 0.9f, 0.9f));
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "Goal";
+            go.transform.SetParent(root, false);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(45f, 0f, 45f);
+            go.transform.localScale = Vector3.one * 0.7f;
+            var m = Mat.Make(GemData.ColorOf(g), 0.9f);
+            Mat.SetEmission(m, GemData.ColorOf(g) * 1.5f + new Color(0.2f, 0.2f, 0.2f));
+            go.GetComponent<Renderer>().sharedMaterial = m;
+            var col = (BoxCollider)go.GetComponent<Collider>();
+            col.isTrigger = true;
+            col.size = Vector3.one * 2f;
+            go.AddComponent<Goal>();
+            var l = new GameObject("GoalLight").AddComponent<Light>();
+            l.transform.SetParent(go.transform, false);
+            l.type = LightType.Point;
+            l.color = GemData.ColorOf(g);
+            l.range = 6f;
+            l.intensity = 3f;
+        }
+
+        static Door MakeDoor(Vector3 center, Vector3 size, params MonoBehaviour[] activators)
+        {
+            var g = Box("Door", center, size, DoorCol);
+            var m = g.GetComponent<Renderer>().sharedMaterial;
+            Mat.SetEmission(m, new Color(0.05f, 0.05f, 0.12f));
+            var d = g.AddComponent<Door>();
+            d.activators.AddRange(activators);
+            return d;
+        }
+
+        static PressurePlate Plate(Vector3 center, float size, bool requireHeavy)
+        {
+            var g = Box("PressurePlate", center + Vector3.up * 0.02f, new Vector3(size, 0.04f, size), new Color(0.55f, 0.2f, 0.2f), 0f, false);
+            var p = g.AddComponent<PressurePlate>();
+            p.requireHeavy = requireHeavy;
+            return p;
+        }
+
+        // ================================================================ 1. ルビー【燃焼】
+        static StageDef Ruby()
+        {
+            Floor(-4, 4, -1, 30);
+            Enclose(-4, 4, -1, 30, 4);
+
+            Meltable("IceWall", new Vector3(0, 2, 10), new Vector3(8, 4, 1), IceCol);
+            Block(new Vector3(2.6f, 0.5f, 8.6f), Vector3.one);
+
+            Meltable("WoodWall", new Vector3(0, 2, 20), new Vector3(8, 4, 0.6f), WoodCol);
+            Block(new Vector3(-2.6f, 0.5f, 18.6f), Vector3.one);
+
+            Goal(new Vector3(0, 1, 27), Gem.Ruby);
+            return new StageDef
+            {
+                paintGem = Gem.Ruby,
+                title = "ルビー【燃焼】",
+                hint = "無色のブロックにルビーを塗ると燃え出す。\n近くの氷や木の壁を溶かして先へ進もう。",
+            };
+        }
+
+        // ================================================================ 2. サファイア【凍結】
+        static StageDef Sapphire()
+        {
+            Floor(-8, 8, -1, 6);
+            Water(-8, 8, 6, 18);
+            float[] buoyZ = { 7.6f, 10.8f, 14.0f, 17.0f };
+            foreach (float z in buoyZ)
+            {
+                var b = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                b.name = "Buoy";
+                b.transform.SetParent(root, false);
+                b.transform.position = new Vector3(0, -0.8f, z);
+                b.transform.localScale = Vector3.one * 0.6f;
+                b.GetComponent<Renderer>().sharedMaterial = Mat.Make(GemData.Colorless);
+                Paint(b);
+            }
+
+            Floor(-8, 8, 18, 20);
+            Water(-8, 8, 20, 26);
+            var mover = Block(new Vector3(-6, -0.25f, 23), new Vector3(4, 0.5f, 4.2f));
+            mover.name = "MovingFloor";
+            var mv = mover.gameObject.AddComponent<Mover>();
+            mv.a = new Vector3(-6, -0.25f, 23);
+            mv.b = new Vector3(6, -0.25f, 23);
+            mv.speed = 3f;
+
+            Floor(-1.5f, 1.5f, 26, 33);
+            Wall(-9, -8, -2, 27, 3);
+            Wall(8, 9, -2, 27, 3);
+            Wall(-9, 9, -2, -1, 3);
+            Wall(-8, -1.5f, 26, 27, 3);
+            Wall(1.5f, 8, 26, 27, 3);
+            Wall(-2.5f, -1.5f, 27, 33, 3);
+            Wall(1.5f, 2.5f, 27, 33, 3);
+            Wall(-2.5f, 2.5f, 33, 34, 3);
+
+            Goal(new Vector3(0, 1, 31), Gem.Sapphire);
+            return new StageDef
+            {
+                paintGem = Gem.Sapphire,
+                title = "サファイア【凍結】",
+                hint = "水に落ちるとやり直し。水中のブイを凍らせると氷の足場ができる。\n動く床も凍らせれば止まる。止める場所をよく見よう。",
+            };
+        }
+
+        // ================================================================ 3. エメラルド【風】
+        static StageDef Emerald()
+        {
+            Floor(-6, 6, -1, 22);
+            Enclose(-6, 6, -1, 22, 12);
+            Box("Ledge1", new Vector3(0, 2, 13), new Vector3(12, 4, 6), FloorCol);
+            Box("Ledge2", new Vector3(0, 4, 19), new Vector3(12, 8, 6), FloorCol);
+
+            var fan1 = Block(new Vector3(0, 0.25f, 7.5f), new Vector3(2, 0.5f, 2));
+            fan1.name = "Fan";
+            fan1.windLength = 7.5f;
+            var fan2 = Block(new Vector3(0, 4.25f, 13.5f), new Vector3(2, 0.5f, 2));
+            fan2.name = "Fan";
+            fan2.windLength = 7f;
+
+            // 軽い箱(風で浮く様子が見られる)
+            Crate(new Vector3(-3.5f, 0.4f, 4f), 0.8f);
+
+            Goal(new Vector3(0, 9, 20), Gem.Emerald);
+            return new StageDef
+            {
+                paintGem = Gem.Emerald,
+                title = "エメラルド【風】",
+                hint = "平たい台にエメラルドを塗ると上向きの風が吹く。\n風に乗って高台へ飛び移ろう。",
+            };
+        }
+
+        // ================================================================ 4. ガーネット【重化】
+        static StageDef Garnet()
+        {
+            Floor(-6, 6, -1, 22);
+            Enclose(-6, 6, -1, 22, 4);
+
+            var plate1 = Plate(new Vector3(-3.5f, 0, 10), 2f, true);
+            var plate2 = Plate(new Vector3(3.5f, 0, 10), 2f, true);
+            Crate(new Vector3(-3.5f, 0.5f, 5f), 1f);
+            Crate(new Vector3(3.5f, 0.5f, 10f), 1f);
+
+            Wall(-6, -1.5f, 14, 15, 4);
+            Wall(1.5f, 6, 14, 15, 4);
+            MakeDoor(new Vector3(0, 2, 14.5f), new Vector3(3, 4, 1), plate1, plate2);
+
+            Goal(new Vector3(0, 1, 19), Gem.Garnet);
+            return new StageDef
+            {
+                paintGem = Gem.Garnet,
+                title = "ガーネット【重化】",
+                hint = "スイッチは「とても重い物」にしか反応しない。\n箱は押して運べる。スイッチに載せてから重くしよう。(重くすると押せない)",
+            };
+        }
+
+        // ================================================================ 5. トパーズ【通電】
+        static StageDef Topaz()
+        {
+            Floor(-7, 7, -1, 20);
+            Enclose(-7, 7, -1, 20, 4);
+
+            var gen = Box("Generator", new Vector3(-6, 1, 8), new Vector3(1, 2, 1), new Color(0.15f, 0.15f, 0.1f));
+            Mat.SetEmission(gen.GetComponent<Renderer>().sharedMaterial, new Color(1f, 0.8f, 0.1f) * 1.5f);
+            gen.AddComponent<PowerSource>();
+
+            Block(new Vector3(-4.5f, 0.5f, 8), new Vector3(2, 1, 1));
+            Block(new Vector3(-2.5f, 0.5f, 8), new Vector3(2, 1, 1), Gem.Garnet);
+            Block(new Vector3(-0.5f, 0.5f, 8), new Vector3(2, 1, 1));
+            Block(new Vector3(1.5f, 0.5f, 8), new Vector3(2, 1, 1), Gem.Ruby);
+            Block(new Vector3(3.5f, 0.5f, 8), new Vector3(2, 1, 1));
+
+            var recv = Box("Receiver", new Vector3(5, 1, 8), new Vector3(1, 2, 1), new Color(0.25f, 0.25f, 0.3f));
+            var receiver = recv.AddComponent<PowerReceiver>();
+
+            Wall(-7, -1.5f, 12, 13, 4);
+            Wall(1.5f, 7, 12, 13, 4);
+            MakeDoor(new Vector3(0, 2, 12.5f), new Vector3(3, 4, 1), receiver);
+
+            Goal(new Vector3(0, 1, 17), Gem.Topaz);
+            return new StageDef
+            {
+                paintGem = Gem.Topaz,
+                title = "トパーズ【通電】",
+                hint = "左の発電機から右の受電器まで、トパーズのブロックでつなげば扉が開く。\n色が付いたブロックは先に右クリックで脱色しよう。",
+            };
+        }
+
+        // ================================================================ 6. アメジスト【幻影】
+        static StageDef Amethyst()
+        {
+            Floor(-4, 4, -1, 11);
+            Floor(-4, 4, 17, 28);
+            Enclose(-4, 4, -1, 28, 5);
+
+            Block(new Vector3(0, 2, 8), new Vector3(8, 4, 1));
+            Block(new Vector3(0, -0.5f, 14), new Vector3(8, 1, 6), Gem.Amethyst).name = "PhantomFloor";
+            Block(new Vector3(0, 2, 21), new Vector3(8, 4, 1), Gem.Garnet);
+
+            Goal(new Vector3(0, 1, 25), Gem.Amethyst);
+            return new StageDef
+            {
+                paintGem = Gem.Amethyst,
+                title = "アメジスト【幻影】",
+                hint = "アメジストを塗った物は実体が消えてすり抜けられる。\n逆に、すり抜けてしまう物は…脱色すれば実体に戻る。",
+            };
+        }
+
+        // ================================================================ 7. ダイヤ【光】
+        static StageDef Diamond()
+        {
+            Floor(-7, 7, -1, 20);
+            Enclose(-7, 7, -1, 20, 5);
+            Box("Ceiling", new Vector3(0, 5.5f, 9.5f), new Vector3(16, 1, 23), WallCol);
+
+            var em = Box("LaserEmitter", new Vector3(-6.6f, 1.5f, 3), new Vector3(0.6f, 0.6f, 0.6f), new Color(0.3f, 0.05f, 0.05f), 90f);
+            Mat.SetEmission(em.GetComponent<Renderer>().sharedMaterial, new Color(1f, 0.1f, 0.05f));
+            em.AddComponent<LaserEmitter>();
+
+            Block(new Vector3(3, 1.5f, 3), new Vector3(0.2f, 2.4f, 1.8f), Gem.None, 45f).name = "MirrorA";
+            Block(new Vector3(3, 1.5f, 10), new Vector3(0.2f, 2.4f, 1.8f), Gem.None, -45f).name = "MirrorB";
+
+            var sensor = Box("LaserSensor", new Vector3(-6.6f, 1.5f, 10), new Vector3(0.6f, 1.2f, 1.2f), new Color(0.3f, 0.3f, 0.3f));
+            var ls = sensor.AddComponent<LaserSensor>();
+
+            Wall(-7, -1.5f, 14, 15, 5);
+            Wall(1.5f, 7, 14, 15, 5);
+            MakeDoor(new Vector3(0, 2.5f, 14.5f), new Vector3(3, 5, 1), ls);
+
+            // 手がかりの小さな灯り
+            var l = new GameObject("DimLight").AddComponent<Light>();
+            l.transform.SetParent(root, false);
+            l.transform.position = new Vector3(0, 4, 3);
+            l.type = LightType.Point;
+            l.range = 9f;
+            l.intensity = 1.2f;
+            l.color = new Color(0.6f, 0.65f, 1f);
+
+            Goal(new Vector3(0, 1, 18), Gem.Diamond);
+            return new StageDef
+            {
+                paintGem = Gem.Diamond,
+                title = "ダイヤ【光】",
+                hint = "暗い部屋。ダイヤを塗った物は周りを照らし、ビームを反射する。\n斜めの板を光らせて、赤いレーザーをセンサー(左奥)へ導こう。",
+                dark = true,
+            };
+        }
+
+        // ================================================================ 8. オニキス【引力】
+        static StageDef Onyx()
+        {
+            Floor(-8, 8, -1, 20);
+            Enclose(-8, 8, -1, 20, 5);
+
+            // ガラスの仕切り(床ぎわに箱だけ通れる細いすき間)
+            Box("Glass", new Vector3(0, 2.5f, 2), new Vector3(0.3f, 5, 6), GlassCol);
+            Box("Glass", new Vector3(0, 2.9f, 6), new Vector3(0.3f, 4.2f, 2), GlassCol);
+            Box("Glass", new Vector3(0, 2.5f, 9.5f), new Vector3(0.3f, 5, 5), GlassCol);
+
+            Crate(new Vector3(5, 0.3f, 6), 0.6f);
+            Block(new Vector3(-5, 1, 6), new Vector3(1, 2, 1)).name = "Pillar";
+            var plate = Plate(new Vector3(-3.8f, 0, 6), 1.4f, false);
+
+            Wall(0.15f, 8, 12, 13, 5);
+            Wall(-8, -5, 12, 13, 5);
+            Wall(-2, -0.15f, 12, 13, 5);
+            MakeDoor(new Vector3(-3.5f, 2.5f, 12.5f), new Vector3(3, 5, 1), plate);
+
+            Goal(new Vector3(-3.5f, 1, 17), Gem.Onyx);
+            return new StageDef
+            {
+                paintGem = Gem.Onyx,
+                title = "オニキス【引力】",
+                hint = "オニキスを塗った物は周りの物を引き寄せる。\nガラスの向こうの箱を、すき間からスイッチの上まで引き寄せよう。",
+                spawn = new Vector3(-4, 0.05f, 1),
+            };
+        }
+
+        // ================================================================ 9. パール【浄化】
+        static StageDef Pearl()
+        {
+            Floor(-4, 4, -1, 4);
+            for (int i = 0; i < 6; i++)
+            {
+                float z = 5 + 2 * i;
+                var tile = Box("BridgeTile", new Vector3(0, -0.5f, z), new Vector3(2, 1, 2), FloorCol);
+                if (i == 1 || i == 3 || i == 4) Paint(tile, Gem.Amethyst);
+            }
+            Floor(-4, 4, 16, 24);
+
+            foreach (float z in new[] { 9f, 13f })
+            {
+                Box("FanPost", new Vector3(-3.5f, -2.5f, z), new Vector3(0.5f, 5, 0.5f), WallCol);
+                var fan = Box("SideFan", new Vector3(-3.5f, 1f, z), new Vector3(2, 0.5f, 2), GemData.Colorless);
+                fan.transform.rotation = Quaternion.Euler(0, 0, -90); // 風は +X 方向(橋の外)へ
+                var p = Paint(fan, Gem.Emerald);
+                p.windLength = 7f;
+                p.windAccel = 30f;
+            }
+
+            Box("OrbPost", new Vector3(3.5f, -2.5f, 10), new Vector3(0.8f, 5, 0.8f), WallCol);
+            var orb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            orb.name = "Orb";
+            orb.transform.SetParent(root, false);
+            orb.transform.position = new Vector3(3.5f, 0.5f, 10);
+            orb.GetComponent<Renderer>().sharedMaterial = Mat.Make(GemData.Colorless);
+            Paint(orb).pearlRadius = 9f;
+
+            Goal(new Vector3(0, 1, 21), Gem.Pearl);
+            return new StageDef
+            {
+                paintGem = Gem.Pearl,
+                title = "パール【浄化】",
+                hint = "このステージでは脱色ビームが使えない！\nパールを塗った物は、周りの色をまとめて消し去る。",
+                allowBleach = false,
+            };
+        }
+
+        // ================================================================ 10. オパール【変化】(総まとめ)
+        static StageDef Opal()
+        {
+            Floor(-4, 4, -1, 8);
+            Wall(-5, -4, -2, 8, 5);
+            Wall(4, 5, -2, 8, 5);
+            Wall(-5, 5, -2, -1, 5);
+
+            Wall(-6, -1, 7.7f, 8.3f, 5);
+            Wall(1, 6, 7.7f, 8.3f, 5);
+            Wall(-1, 1, 7.7f, 8.3f, 5, 3);
+            Block(new Vector3(0, 1.5f, 8), new Vector3(2, 3, 0.6f)).name = "Gate";
+            Meltable("IceWall", new Vector3(0, 1.5f, 8.8f), new Vector3(2, 3, 0.5f), IceCol);
+
+            Floor(-6, 6, 8, 26);
+            Wall(-7, -6, 7.7f, 27, 10);
+            Wall(6, 7, 7.7f, 27, 10);
+            Wall(-6, 6, 26, 27, 10);            Box("Ledge", new Vector3(0, 2, 22), new Vector3(12, 4, 8), FloorCol);
+            var fan = Block(new Vector3(0, 0.25f, 15), new Vector3(2, 0.5f, 2));
+            fan.name = "Fan";
+            fan.windLength = 7f;
+
+            Goal(new Vector3(0, 5, 23), Gem.Opal);
+            return new StageDef
+            {
+                paintGem = Gem.Opal,
+                title = "オパール【変化】",
+                hint = "オパールは2秒ごとに属性が決まった順番で切り替わる。\nルビー→サファイア→エメラルド→トパーズ→ガーネット→ダイヤ→オニキス→アメジスト→…\n今の属性と次の属性を読んで進もう。",
+            };
+        }
+    }
+}

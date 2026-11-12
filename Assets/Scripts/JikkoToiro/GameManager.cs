@@ -1,0 +1,338 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+
+namespace JikkoToiro
+{
+    /// <summary>
+    /// 十個十色 β版プロトタイプの進行管理。
+    /// シーンを再生すると自動で生成され(RuntimeInitializeOnLoadMethod)、タイトル→ステージ→クリアを管理する。
+    /// </summary>
+    public class GameManager : MonoBehaviour
+    {
+        public static GameManager Instance { get; private set; }
+
+        enum State { Title, Playing, Paused, Clear, AllClear }
+
+        State state = State.Title;
+        int stageIndex;
+        Transform stageRoot;
+        PlayerController player;
+        Light sun;
+        float sunIntensity = 1f;
+        AmbientMode ambientMode;
+        Color ambientColor;
+        Color ambientSky;
+
+        public StageDef Current { get; private set; }
+
+        string toast = "";
+        float toastTimer;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (Instance != null) return;
+            new GameObject("JikkoToiro (GameManager)").AddComponent<GameManager>();
+        }
+
+        void Awake()
+        {
+            Instance = this;
+            SetupWorld();
+        }
+
+        void SetupWorld()
+        {
+            // 太陽光
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                if (l.type == LightType.Directional) { sun = l; break; }
+            if (sun == null)
+            {
+                sun = new GameObject("Sun").AddComponent<Light>();
+                sun.type = LightType.Directional;
+                sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+                sun.shadows = LightShadows.Soft;
+            }
+            sunIntensity = sun.intensity;
+            ambientMode = RenderSettings.ambientMode;
+            ambientColor = RenderSettings.ambientLight;
+            ambientSky = RenderSettings.ambientSkyColor;
+
+            // プレイヤー(シーンのメインカメラを流用)
+            var pgo = new GameObject("Player");
+            pgo.AddComponent<CharacterController>();
+            player = pgo.AddComponent<PlayerController>();
+            Camera cam = Camera.main;
+            if (cam == null)
+            {
+                cam = new GameObject("Main Camera").AddComponent<Camera>();
+                cam.tag = "MainCamera";
+                cam.gameObject.AddComponent<AudioListener>();
+            }
+            cam.transform.SetParent(pgo.transform, false);
+            cam.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+            cam.transform.localRotation = Quaternion.identity;
+            cam.nearClipPlane = 0.05f;
+            cam.fieldOfView = 70f;
+            player.cam = cam;
+
+            LoadStage(PlayerPrefs.GetInt("jikko_last", 0));
+            EnterTitle();
+        }
+
+        // ---------------------------------------------------------------- ステージ管理
+        void LoadStage(int index)
+        {
+            stageIndex = Mathf.Clamp(index, 0, Stages.Count - 1);
+            if (stageRoot != null)
+            {
+                stageRoot.gameObject.SetActive(false); // 当たり判定やリスト登録をすぐ消す
+                Destroy(stageRoot.gameObject);
+            }
+            stageRoot = new GameObject($"Stage{stageIndex + 1}").transform;
+            Current = Stages.Build(stageIndex, stageRoot);
+            // 生成直後の物体は原点にあった位置のまま物理に登録されているので、すぐ同期する
+            // (同期しないと、原点付近のゴール判定にスタート直後に触れてしまう等が起きる)
+            Physics.SyncTransforms();
+            ApplyLighting(Current.dark);
+            player.Teleport(Current.spawn, Current.spawnYaw);
+            toast = "";
+        }
+
+        void ApplyLighting(bool dark)
+        {
+            if (dark)
+            {
+                sun.intensity = 0.02f;
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = new Color(0.10f, 0.10f, 0.14f);
+            }
+            else
+            {
+                sun.intensity = sunIntensity;
+                RenderSettings.ambientMode = ambientMode;
+                RenderSettings.ambientLight = ambientColor;
+                RenderSettings.ambientSkyColor = ambientSky;
+            }
+        }
+
+        public void StartStage(int index)
+        {
+            LoadStage(index);
+            PlayerPrefs.SetInt("jikko_last", stageIndex);
+            SetState(State.Playing);
+        }
+
+        public void Respawn(string message)
+        {
+            if (state != State.Playing) return;
+            player.Teleport(Current.spawn, Current.spawnYaw);
+            Toast(message);
+        }
+
+        public void OnGoal()
+        {
+            if (state != State.Playing) return;
+            PlayerPrefs.SetInt($"jikko_clear_{stageIndex}", 1);
+            PlayerPrefs.Save();
+            SetState(stageIndex >= Stages.Count - 1 ? State.AllClear : State.Clear);
+        }
+
+        public void Toast(string msg)
+        {
+            toast = msg;
+            toastTimer = 2.5f;
+        }
+
+        static bool IsCleared(int i) => PlayerPrefs.GetInt($"jikko_clear_{i}", 0) == 1;
+
+        void EnterTitle() => SetState(State.Title);
+
+        void SetState(State s)
+        {
+            state = s;
+            bool playing = s == State.Playing;
+            player.inputEnabled = playing;
+            Cursor.lockState = playing ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !playing;
+            Time.timeScale = s == State.Paused ? 0f : 1f;
+        }
+
+        void Update()
+        {
+            PowerSystem.Tick();
+            if (toastTimer > 0f) toastTimer -= Time.unscaledDeltaTime;
+
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            if (kb == null) return;
+
+            switch (state)
+            {
+                case State.Playing:
+                    if (kb.escapeKey.wasPressedThisFrame) SetState(State.Paused);
+                    else if (kb.rKey.wasPressedThisFrame) StartStage(stageIndex);
+                    // エディタで Esc 等によりカーソルが外れた時、クリックで再ロック
+                    if (Cursor.lockState != CursorLockMode.Locked && mouse != null && mouse.leftButton.wasPressedThisFrame)
+                    {
+                        Cursor.lockState = CursorLockMode.Locked;
+                        Cursor.visible = false;
+                    }
+                    break;
+                case State.Paused:
+                    if (kb.escapeKey.wasPressedThisFrame) SetState(State.Playing);
+                    break;
+                case State.Clear:
+                    if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) StartStage(stageIndex + 1);
+                    break;
+                case State.AllClear:
+                    if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) EnterTitle();
+                    break;
+            }
+        }
+
+        // ---------------------------------------------------------------- UI (IMGUI: プロト用)
+        GUIStyle big, mid, small, box, center;
+
+        void InitStyles()
+        {
+            if (big != null) return;
+            big = new GUIStyle(GUI.skin.label) { fontSize = 64, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            big.normal.textColor = Color.white;
+            mid = new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold };
+            mid.normal.textColor = Color.white;
+            small = new GUIStyle(GUI.skin.label) { fontSize = 17, wordWrap = true };
+            small.normal.textColor = Color.white;
+            center = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontSize = 20 };
+            box = new GUIStyle(GUI.skin.box);
+            box.normal.background = Tex(new Color(0f, 0f, 0f, 0.55f));
+        }
+
+        static Texture2D Tex(Color c)
+        {
+            var t = new Texture2D(1, 1);
+            t.SetPixel(0, 0, c);
+            t.Apply();
+            return t;
+        }
+
+        static readonly System.Collections.Generic.Dictionary<Color, Texture2D> swatches = new System.Collections.Generic.Dictionary<Color, Texture2D>();
+
+        static void Swatch(Rect r, Color c)
+        {
+            if (!swatches.TryGetValue(c, out var t)) { t = Tex(c); swatches[c] = t; }
+            GUI.DrawTexture(r, t);
+        }
+
+        void OnGUI()
+        {
+            InitStyles();
+            float w = Screen.width, h = Screen.height;
+
+            switch (state)
+            {
+                case State.Title: DrawTitle(w, h); break;
+                case State.Playing: DrawHud(w, h); break;
+                case State.Paused: DrawHud(w, h); DrawPause(w, h); break;
+                case State.Clear:
+                    DrawHud(w, h);
+                    GUI.Box(new Rect(0, h * 0.3f, w, h * 0.35f), GUIContent.none, box);
+                    GUI.Label(new Rect(0, h * 0.33f, w, 90), "STAGE CLEAR!", big);
+                    GUI.Label(new Rect(0, h * 0.47f, w, 40), $"{GemData.NameOf(Current.paintGem)} のステージをクリアした！", center);
+                    GUI.Label(new Rect(0, h * 0.53f, w, 40), "Enter / Space で次のステージへ", center);
+                    break;
+                case State.AllClear:
+                    GUI.Box(new Rect(0, 0, w, h), GUIContent.none, box);
+                    GUI.Label(new Rect(0, h * 0.3f, w, 90), "全ステージクリア！", big);
+                    GUI.Label(new Rect(0, h * 0.45f, w, 40), "十個十色 β版を遊んでくれてありがとう！", center);
+                    GUI.Label(new Rect(0, h * 0.52f, w, 40), "Enter / Space でタイトルへ", center);
+                    break;
+            }
+        }
+
+        void DrawTitle(float w, float h)
+        {
+            GUI.Box(new Rect(0, 0, w, h), GUIContent.none, box);
+            GUI.Label(new Rect(0, h * 0.08f, w, 90), "十個十色", big);
+            GUI.Label(new Rect(0, h * 0.08f + 80, w, 30), "JIKKO TOIRO  ―  PAINT & BLEACH 派生作  β版プロトタイプ", center);
+
+            float bw = Mathf.Min(220f, (w - 120f) / 5f), bh = 92f, gap = 14f;
+            float gx = (w - (bw * 5 + gap * 4)) / 2f, gy = h * 0.32f;
+            for (int i = 0; i < Stages.Count; i++)
+            {
+                Gem g = Stages.Order[i];
+                var r = new Rect(gx + (i % 5) * (bw + gap), gy + (i / 5) * (bh + gap), bw, bh);
+                if (GUI.Button(r, ""))
+                    StartStage(i);
+                Swatch(new Rect(r.x + 8, r.y + 8, 22, r.height - 16), GemData.ColorOf(g));
+                GUI.Label(new Rect(r.x + 38, r.y + 8, r.width - 44, 30), $"STAGE {i + 1}", small);
+                GUI.Label(new Rect(r.x + 38, r.y + 32, r.width - 44, 30), GemData.Label(g), small);
+                if (IsCleared(i)) GUI.Label(new Rect(r.x + 38, r.y + 58, r.width - 44, 30), "★ CLEAR", small);
+            }
+
+            string controls =
+                "WASD: 移動　マウス: 視点　Space: ジャンプ\n" +
+                "左クリック: ペイントビーム(そのステージの色を塗る)　右クリック: 脱色ビーム\n" +
+                "R: やり直し　Esc: ポーズ\n" +
+                "※ 色の付いた物は、一度脱色しないと塗り替えられない";
+            GUI.Label(new Rect(w * 0.15f, gy + bh * 2 + gap + 30, w * 0.7f, 120), controls, center);
+        }
+
+        void DrawHud(float w, float h)
+        {
+            // ステージ名とヒント
+            GUI.Box(new Rect(12, 12, 560, 128), GUIContent.none, box);
+            Swatch(new Rect(22, 22, 14, 40), GemData.ColorOf(Current.paintGem));
+            GUI.Label(new Rect(44, 18, 520, 34), $"STAGE {stageIndex + 1} / {Stages.Count}　{Current.title}", mid);
+            GUI.Label(new Rect(22, 60, 540, 80), Current.hint, small);
+
+            // 照準
+            GUI.Label(new Rect(w / 2 - 10, h / 2 - 14, 20, 28), "+", new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
+            if (!string.IsNullOrEmpty(player.LookInfo))
+                GUI.Label(new Rect(w / 2 - 200, h / 2 + 16, 400, 28), player.LookInfo, center);
+
+            // 現在のペイント色
+            float bx = w / 2 - 260, by = h - 70;
+            GUI.Box(new Rect(bx, by, 520, 56), GUIContent.none, box);
+            Swatch(new Rect(bx + 10, by + 10, 36, 36), GemData.ColorOf(Current.paintGem));
+            string bleach = Current.allowBleach ? "右クリック: 脱色" : "脱色ビーム使用不可";
+            GUI.Label(new Rect(bx + 56, by + 14, 460, 30), $"左クリック: {GemData.Label(Current.paintGem)}を塗る　{bleach}", small);
+
+            // オパールの今と次
+            Paintable opal = null;
+            float best = 25f;
+            foreach (var p in Paintable.All)
+            {
+                if (p.gem != Gem.Opal) continue;
+                float d = Vector3.Distance(p.transform.position, player.transform.position);
+                if (d < best) { best = d; opal = p; }
+            }
+            if (opal != null)
+            {
+                float ox = w - 340, oy = 12;
+                GUI.Box(new Rect(ox, oy, 328, 92), GUIContent.none, box);
+                Swatch(new Rect(ox + 10, oy + 12, 18, 30), GemData.ColorOf(opal.Effective));
+                GUI.Label(new Rect(ox + 36, oy + 10, 290, 30), $"いま: {GemData.Label(opal.Effective)}", small);
+                Swatch(new Rect(ox + 10, oy + 50, 18, 30), GemData.ColorOf(opal.OpalNextPhase));
+                GUI.Label(new Rect(ox + 36, oy + 50, 290, 30), $"つぎ: {GemData.Label(opal.OpalNextPhase)}  ({opal.OpalPhaseRemaining:0.0}秒)", small);
+            }
+
+            if (toastTimer > 0f && !string.IsNullOrEmpty(toast))
+            {
+                GUI.Box(new Rect(w / 2 - 280, h * 0.68f, 560, 40), GUIContent.none, box);
+                GUI.Label(new Rect(w / 2 - 280, h * 0.68f, 560, 40), toast, center);
+            }
+        }
+
+        void DrawPause(float w, float h)
+        {
+            GUI.Box(new Rect(0, 0, w, h), GUIContent.none, box);
+            GUI.Label(new Rect(0, h * 0.22f, w, 90), "PAUSE", big);
+            float bw = 280, bh = 50, x = (w - bw) / 2, y = h * 0.42f;
+            if (GUI.Button(new Rect(x, y, bw, bh), "つづける (Esc)")) SetState(State.Playing);
+            if (GUI.Button(new Rect(x, y + 64, bw, bh), "やり直す (R)")) StartStage(stageIndex);
+            if (GUI.Button(new Rect(x, y + 128, bw, bh), "ステージ選択へ")) EnterTitle();
+        }
+    }
+}
