@@ -5,18 +5,25 @@ using UnityEngine.Rendering;
 namespace JikkoToiro
 {
     /// <summary>
-    /// 十個十色 β版プロトタイプの進行管理。
-    /// シーンを再生すると自動で生成され(RuntimeInitializeOnLoadMethod)、タイトル→ステージ→クリアを管理する。
+    /// 十個十色 β版プロトタイプの進行管理。タイトル→ステージ→クリアを管理する。
+    /// ステージはシーンに配置済みのもの(StageInfo)を使う。遊ぶたびに原本を複製するので、Rでやり直すと配置どおりに戻る。
+    /// シーンに GameManager が無い時は自動で生成し、ステージもコードで組み立てる(予備の動作)。
     /// </summary>
+    [DefaultExecutionOrder(-1000)] // 配置済みステージの原本を、中身が動き出す前に止めるため最初に動く
     public class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
 
         enum State { Title, Playing, Paused, Clear, AllClear }
 
+        [Tooltip("空なら同じシーンの StageInfo を自動で集める")]
+        public StageInfo[] stages;
+
         State state = State.Title;
         int stageIndex;
         Transform stageRoot;
+        Vector3 spawnPos;
+        float spawnYaw;
         PlayerController player;
         Light sun;
         float sunIntensity = 1f;
@@ -32,15 +39,25 @@ namespace JikkoToiro
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (Instance != null) return;
+            if (Instance != null || FindFirstObjectByType<GameManager>(FindObjectsInactive.Include) != null) return;
             new GameObject("JikkoToiro (GameManager)").AddComponent<GameManager>();
         }
 
         void Awake()
         {
             Instance = this;
-            SetupWorld();
+            if (stages == null || stages.Length == 0)
+                stages = FindObjectsByType<StageInfo>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            System.Array.Sort(stages, (x, y) => x.index.CompareTo(y.index));
+            // 原本は非表示にしておき、遊ぶ時に複製する
+            foreach (var s in stages) s.gameObject.SetActive(false);
         }
+
+        void Start() => SetupWorld();
+
+        bool UsePlacedStages => stages != null && stages.Length > 0;
+        public int StageCount => UsePlacedStages ? stages.Length : Stages.Count;
+        public Gem GemOf(int i) => UsePlacedStages ? stages[i].paintGem : Stages.Order[i];
 
         void SetupWorld()
         {
@@ -59,23 +76,30 @@ namespace JikkoToiro
             ambientColor = RenderSettings.ambientLight;
             ambientSky = RenderSettings.ambientSkyColor;
 
-            // プレイヤー(シーンのメインカメラを流用)
-            var pgo = new GameObject("Player");
-            pgo.AddComponent<CharacterController>();
-            player = pgo.AddComponent<PlayerController>();
-            Camera cam = Camera.main;
-            if (cam == null)
+            // プレイヤー: シーンに置いてあればそれを使う。無ければ作る(シーンのメインカメラを流用)
+            player = FindFirstObjectByType<PlayerController>();
+            if (player == null)
             {
-                cam = new GameObject("Main Camera").AddComponent<Camera>();
-                cam.tag = "MainCamera";
-                cam.gameObject.AddComponent<AudioListener>();
+                var pgo = new GameObject("Player");
+                pgo.AddComponent<CharacterController>();
+                player = pgo.AddComponent<PlayerController>();
             }
-            cam.transform.SetParent(pgo.transform, false);
-            cam.transform.localPosition = new Vector3(0f, 1.6f, 0f);
-            cam.transform.localRotation = Quaternion.identity;
-            cam.nearClipPlane = 0.05f;
-            cam.fieldOfView = 70f;
-            player.cam = cam;
+            if (player.cam == null)
+            {
+                Camera cam = Camera.main;
+                if (cam == null)
+                {
+                    cam = new GameObject("Main Camera").AddComponent<Camera>();
+                    cam.tag = "MainCamera";
+                    cam.gameObject.AddComponent<AudioListener>();
+                }
+                cam.transform.SetParent(player.transform, false);
+                cam.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+                cam.transform.localRotation = Quaternion.identity;
+                cam.nearClipPlane = 0.05f;
+                cam.fieldOfView = 70f;
+                player.cam = cam;
+            }
 
             LoadStage(PlayerPrefs.GetInt("jikko_last", 0));
             EnterTitle();
@@ -84,19 +108,36 @@ namespace JikkoToiro
         // ---------------------------------------------------------------- ステージ管理
         void LoadStage(int index)
         {
-            stageIndex = Mathf.Clamp(index, 0, Stages.Count - 1);
+            stageIndex = Mathf.Clamp(index, 0, StageCount - 1);
             if (stageRoot != null)
             {
                 stageRoot.gameObject.SetActive(false); // 当たり判定やリスト登録をすぐ消す
                 Destroy(stageRoot.gameObject);
             }
-            stageRoot = new GameObject($"Stage{stageIndex + 1}").transform;
-            Current = Stages.Build(stageIndex, stageRoot);
-            // 生成直後の物体は原点にあった位置のまま物理に登録されているので、すぐ同期する
+
+            if (UsePlacedStages)
+            {
+                // シーンに配置した原本を複製して遊ぶ
+                var src = stages[stageIndex];
+                var clone = Instantiate(src.gameObject, src.transform.parent);
+                clone.name = src.name + " (Play)";
+                clone.SetActive(true);
+                stageRoot = clone.transform;
+                Current = src.ToDef();
+            }
+            else
+            {
+                // 予備: シーンにステージが無い時はコードで組み立てる
+                stageRoot = new GameObject($"Stage{stageIndex + 1}").transform;
+                Current = Stages.Build(stageIndex, stageRoot);
+            }
+            // 生成・複製直後の物体の位置を物理にすぐ反映する
             // (同期しないと、原点付近のゴール判定にスタート直後に触れてしまう等が起きる)
             Physics.SyncTransforms();
             ApplyLighting(Current.dark);
-            player.Teleport(Current.spawn, Current.spawnYaw);
+            spawnPos = stageRoot.TransformPoint(Current.spawn);
+            spawnYaw = Current.spawnYaw + stageRoot.eulerAngles.y;
+            player.Teleport(spawnPos, spawnYaw);
             toast = "";
         }
 
@@ -127,7 +168,7 @@ namespace JikkoToiro
         public void Respawn(string message)
         {
             if (state != State.Playing) return;
-            player.Teleport(Current.spawn, Current.spawnYaw);
+            player.Teleport(spawnPos, spawnYaw);
             Toast(message);
         }
 
@@ -136,7 +177,7 @@ namespace JikkoToiro
             if (state != State.Playing) return;
             PlayerPrefs.SetInt($"jikko_clear_{stageIndex}", 1);
             PlayerPrefs.Save();
-            SetState(stageIndex >= Stages.Count - 1 ? State.AllClear : State.Clear);
+            SetState(stageIndex >= StageCount - 1 ? State.AllClear : State.Clear);
         }
 
         public void Toast(string msg)
@@ -161,6 +202,7 @@ namespace JikkoToiro
 
         void Update()
         {
+            if (Current == null || player == null) return;
             PowerSystem.Tick();
             if (toastTimer > 0f) toastTimer -= Time.unscaledDeltaTime;
 
@@ -170,6 +212,14 @@ namespace JikkoToiro
 
             switch (state)
             {
+                case State.Title:
+                    // 数字キーでもステージを選べる (1〜9, 0 = 10)
+                    for (int i = 0; i < Mathf.Min(StageCount, 10); i++)
+                    {
+                        Key k = i == 9 ? Key.Digit0 : Key.Digit1 + i;
+                        if (kb[k].wasPressedThisFrame) { StartStage(i); break; }
+                    }
+                    break;
                 case State.Playing:
                     if (kb.escapeKey.wasPressedThisFrame) SetState(State.Paused);
                     else if (kb.rKey.wasPressedThisFrame) StartStage(stageIndex);
@@ -227,6 +277,8 @@ namespace JikkoToiro
 
         void OnGUI()
         {
+            // 再生中にスクリプトを再コンパイルするとステージ情報が失われる。その場合は何も描かない(再生し直せば戻る)
+            if (Current == null || player == null) return;
             InitStyles();
             float w = Screen.width, h = Screen.height;
 
@@ -259,9 +311,9 @@ namespace JikkoToiro
 
             float bw = Mathf.Min(220f, (w - 120f) / 5f), bh = 92f, gap = 14f;
             float gx = (w - (bw * 5 + gap * 4)) / 2f, gy = h * 0.32f;
-            for (int i = 0; i < Stages.Count; i++)
+            for (int i = 0; i < StageCount; i++)
             {
-                Gem g = Stages.Order[i];
+                Gem g = GemOf(i);
                 var r = new Rect(gx + (i % 5) * (bw + gap), gy + (i / 5) * (bh + gap), bw, bh);
                 if (GUI.Button(r, ""))
                     StartStage(i);
@@ -274,7 +326,7 @@ namespace JikkoToiro
             string controls =
                 "WASD: 移動　マウス: 視点　Space: ジャンプ\n" +
                 "左クリック: ペイントビーム(そのステージの色を塗る)　右クリック: 脱色ビーム\n" +
-                "R: やり直し　Esc: ポーズ\n" +
+                "R: やり直し　Esc: ポーズ　数字キー 1〜0: ステージ選択\n" +
                 "※ 色の付いた物は、一度脱色しないと塗り替えられない";
             GUI.Label(new Rect(w * 0.15f, gy + bh * 2 + gap + 30, w * 0.7f, 120), controls, center);
         }
@@ -284,7 +336,7 @@ namespace JikkoToiro
             // ステージ名とヒント
             GUI.Box(new Rect(12, 12, 560, 128), GUIContent.none, box);
             Swatch(new Rect(22, 22, 14, 40), GemData.ColorOf(Current.paintGem));
-            GUI.Label(new Rect(44, 18, 520, 34), $"STAGE {stageIndex + 1} / {Stages.Count}　{Current.title}", mid);
+            GUI.Label(new Rect(44, 18, 520, 34), $"STAGE {stageIndex + 1} / {StageCount}　{Current.title}", mid);
             GUI.Label(new Rect(22, 60, 540, 80), Current.hint, small);
 
             // 照準

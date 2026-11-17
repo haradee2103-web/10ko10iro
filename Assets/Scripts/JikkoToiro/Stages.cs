@@ -14,11 +14,24 @@ namespace JikkoToiro
     }
 
     /// <summary>
-    /// β版 全10ステージ(1色1ステージ)をコードで組み立てる。
+    /// β版 全10ステージ(1色1ステージ)の配置データ。
+    /// ふだんはエディタのメニュー「十個十色/ステージをシーンに配置」でこれを Main.unity に書き出して使う
+    /// (書き出した後はシーン上で自由に編集してよい)。シーンにステージが無い時だけ、実行時にこれで組み立てる。
     /// 並び順はオパール(総まとめ)を最後に置く以外は仮。
     /// </summary>
     public static class Stages
     {
+        /// <summary>エディタでシーンに書き出す時に差し替える: 色→マテリアル(アセット)。</summary>
+        public static System.Func<Color, Material> MaterialProvider;
+        /// <summary>エディタでシーンに書き出す時に差し替える: 宝石モデルの生成(プレハブのリンクを保つため)。</summary>
+        public static System.Func<Gem, Transform, float, float, GameObject> GemSpawner;
+
+        static Material MatFor(Color c)
+        {
+            if (MaterialProvider != null) return MaterialProvider(c);
+            return c.a < 0.99f ? Mat.MakeTransparent(c) : Mat.Make(c);
+        }
+
         public const int Count = 10;
 
         /// <summary>ステージ選択画面などで使う各ステージの色。</summary>
@@ -30,12 +43,20 @@ namespace JikkoToiro
 
         static Transform root;
 
-        static readonly Color FloorCol = new Color(0.42f, 0.39f, 0.36f);
-        static readonly Color WallCol = new Color(0.30f, 0.33f, 0.40f);
-        static readonly Color IceCol = new Color(0.70f, 0.90f, 1.00f, 0.75f);
-        static readonly Color WoodCol = new Color(0.55f, 0.33f, 0.15f);
-        static readonly Color DoorCol = new Color(0.20f, 0.20f, 0.24f);
-        static readonly Color GlassCol = new Color(0.70f, 0.90f, 1.00f, 0.18f);
+        public static readonly Color FloorCol = new Color(0.42f, 0.39f, 0.36f);
+        public static readonly Color WallCol = new Color(0.30f, 0.33f, 0.40f);
+        public static readonly Color IceCol = new Color(0.70f, 0.90f, 1.00f, 0.75f);
+        public static readonly Color WoodCol = new Color(0.55f, 0.33f, 0.15f);
+        public static readonly Color DoorCol = new Color(0.20f, 0.20f, 0.24f);
+        public static readonly Color GlassCol = new Color(0.70f, 0.90f, 1.00f, 0.18f);
+        public static readonly Color WaterCol = new Color(0.1f, 0.35f, 0.7f, 0.6f);
+        public static readonly Color WaterBedCol = new Color(0.05f, 0.12f, 0.2f);
+        public static readonly Color PlateCol = new Color(0.55f, 0.2f, 0.2f);
+        public static readonly Color GeneratorCol = new Color(0.15f, 0.15f, 0.1f);
+        public static readonly Color ReceiverCol = new Color(0.25f, 0.25f, 0.3f);
+        public static readonly Color SensorCol = new Color(0.3f, 0.3f, 0.3f);
+        public static readonly Color EmitterCol = new Color(0.3f, 0.05f, 0.05f);
+        public static readonly Color GoalBaseCol = new Color(0.9f, 0.9f, 0.9f);
 
         public static StageDef Build(int index, Transform stageRoot)
         {
@@ -64,7 +85,7 @@ namespace JikkoToiro
             g.transform.position = center;
             g.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
             g.transform.localScale = size;
-            g.GetComponent<Renderer>().sharedMaterial = col.a < 0.99f ? Mat.MakeTransparent(col) : Mat.Make(col);
+            g.GetComponent<Renderer>().sharedMaterial = MatFor(col);
             if (!collider) Object.DestroyImmediate(g.GetComponent<Collider>());
             return g;
         }
@@ -117,10 +138,11 @@ namespace JikkoToiro
 
         static void Water(float x0, float x1, float z0, float z1)
         {
-            Box("Water", new Vector3((x0 + x1) / 2f, -0.3f, (z0 + z1) / 2f), new Vector3(x1 - x0, 0.1f, z1 - z0), new Color(0.1f, 0.35f, 0.7f, 0.6f), 0f, false);
-            Box("WaterBed", new Vector3((x0 + x1) / 2f, -3.5f, (z0 + z1) / 2f), new Vector3(x1 - x0, 1f, z1 - z0), new Color(0.05f, 0.12f, 0.2f));
-            var trig = Box("WaterKill", new Vector3((x0 + x1) / 2f, -1.6f, (z0 + z1) / 2f), new Vector3(x1 - x0, 2.9f, z1 - z0), Color.clear);
-            trig.GetComponent<Renderer>().enabled = false;
+            Box("Water", new Vector3((x0 + x1) / 2f, -0.3f, (z0 + z1) / 2f), new Vector3(x1 - x0, 0.1f, z1 - z0), WaterCol, 0f, false);
+            Box("WaterBed", new Vector3((x0 + x1) / 2f, -3.5f, (z0 + z1) / 2f), new Vector3(x1 - x0, 1f, z1 - z0), WaterBedCol);
+            var trig = Box("WaterKill", new Vector3((x0 + x1) / 2f, -1.6f, (z0 + z1) / 2f), new Vector3(x1 - x0, 2.9f, z1 - z0), WaterCol);
+            Object.DestroyImmediate(trig.GetComponent<MeshRenderer>());
+            Object.DestroyImmediate(trig.GetComponent<MeshFilter>());
             trig.GetComponent<Collider>().isTrigger = true;
             trig.AddComponent<KillZone>();
             trig.AddComponent<WaterVolume>().iceTopY = 0f;
@@ -128,20 +150,28 @@ namespace JikkoToiro
 
         static void Goal(Vector3 pos, Gem g)
         {
-            Box("GoalBase", pos + Vector3.down * 0.95f, new Vector3(1.6f, 0.1f, 1.6f), new Color(0.9f, 0.9f, 0.9f));
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "Goal";
+            Box("GoalBase", pos + Vector3.down * 0.95f, new Vector3(1.6f, 0.1f, 1.6f), GoalBaseCol);
+            var go = new GameObject("Goal");
             go.transform.SetParent(root, false);
             go.transform.position = pos;
-            go.transform.rotation = Quaternion.Euler(45f, 0f, 45f);
-            go.transform.localScale = Vector3.one * 0.7f;
-            var m = Mat.Make(GemData.ColorOf(g), 0.9f);
-            Mat.SetEmission(m, GemData.ColorOf(g) * 1.5f + new Color(0.2f, 0.2f, 0.2f));
-            go.GetComponent<Renderer>().sharedMaterial = m;
-            var col = (BoxCollider)go.GetComponent<Collider>();
+            var col = go.AddComponent<SphereCollider>();
             col.isTrigger = true;
-            col.size = Vector3.one * 2f;
+            col.radius = 0.8f;
             go.AddComponent<Goal>();
+
+            // 追加された宝石モデル(Assets/Prefabs/Gems)をゴールに使う。無ければ簡易表示
+            var spawner = GemSpawner ?? GemLibrary.Spawn;
+            if (spawner(g, go.transform, 1.1f, 35f) == null)
+            {
+                var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(cube.GetComponent<Collider>());
+                cube.transform.SetParent(go.transform, false);
+                cube.transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
+                cube.transform.localScale = Vector3.one * 0.7f;
+                var m = MatFor(GemData.ColorOf(g));
+                Mat.SetEmission(m, GemData.ColorOf(g) * 1.5f + new Color(0.2f, 0.2f, 0.2f));
+                cube.GetComponent<Renderer>().sharedMaterial = m;
+            }
             var l = new GameObject("GoalLight").AddComponent<Light>();
             l.transform.SetParent(go.transform, false);
             l.type = LightType.Point;
@@ -162,7 +192,7 @@ namespace JikkoToiro
 
         static PressurePlate Plate(Vector3 center, float size, bool requireHeavy)
         {
-            var g = Box("PressurePlate", center + Vector3.up * 0.02f, new Vector3(size, 0.04f, size), new Color(0.55f, 0.2f, 0.2f), 0f, false);
+            var g = Box("PressurePlate", center + Vector3.up * 0.02f, new Vector3(size, 0.04f, size), PlateCol, 0f, false);
             var p = g.AddComponent<PressurePlate>();
             p.requireHeavy = requireHeavy;
             return p;
@@ -202,7 +232,7 @@ namespace JikkoToiro
                 b.transform.SetParent(root, false);
                 b.transform.position = new Vector3(0, -0.8f, z);
                 b.transform.localScale = Vector3.one * 0.6f;
-                b.GetComponent<Renderer>().sharedMaterial = Mat.Make(GemData.Colorless);
+                b.GetComponent<Renderer>().sharedMaterial = MatFor(GemData.Colorless);
                 Paint(b);
             }
 
@@ -291,7 +321,7 @@ namespace JikkoToiro
             Floor(-7, 7, -1, 20);
             Enclose(-7, 7, -1, 20, 4);
 
-            var gen = Box("Generator", new Vector3(-6, 1, 8), new Vector3(1, 2, 1), new Color(0.15f, 0.15f, 0.1f));
+            var gen = Box("Generator", new Vector3(-6, 1, 8), new Vector3(1, 2, 1), GeneratorCol);
             Mat.SetEmission(gen.GetComponent<Renderer>().sharedMaterial, new Color(1f, 0.8f, 0.1f) * 1.5f);
             gen.AddComponent<PowerSource>();
 
@@ -301,7 +331,7 @@ namespace JikkoToiro
             Block(new Vector3(1.5f, 0.5f, 8), new Vector3(2, 1, 1), Gem.Ruby);
             Block(new Vector3(3.5f, 0.5f, 8), new Vector3(2, 1, 1));
 
-            var recv = Box("Receiver", new Vector3(5, 1, 8), new Vector3(1, 2, 1), new Color(0.25f, 0.25f, 0.3f));
+            var recv = Box("Receiver", new Vector3(5, 1, 8), new Vector3(1, 2, 1), ReceiverCol);
             var receiver = recv.AddComponent<PowerReceiver>();
 
             Wall(-7, -1.5f, 12, 13, 4);
@@ -344,14 +374,14 @@ namespace JikkoToiro
             Enclose(-7, 7, -1, 20, 5);
             Box("Ceiling", new Vector3(0, 5.5f, 9.5f), new Vector3(16, 1, 23), WallCol);
 
-            var em = Box("LaserEmitter", new Vector3(-6.6f, 1.5f, 3), new Vector3(0.6f, 0.6f, 0.6f), new Color(0.3f, 0.05f, 0.05f), 90f);
+            var em = Box("LaserEmitter", new Vector3(-6.6f, 1.5f, 3), new Vector3(0.6f, 0.6f, 0.6f), EmitterCol, 90f);
             Mat.SetEmission(em.GetComponent<Renderer>().sharedMaterial, new Color(1f, 0.1f, 0.05f));
             em.AddComponent<LaserEmitter>();
 
             Block(new Vector3(3, 1.5f, 3), new Vector3(0.2f, 2.4f, 1.8f), Gem.None, 45f).name = "MirrorA";
             Block(new Vector3(3, 1.5f, 10), new Vector3(0.2f, 2.4f, 1.8f), Gem.None, -45f).name = "MirrorB";
 
-            var sensor = Box("LaserSensor", new Vector3(-6.6f, 1.5f, 10), new Vector3(0.6f, 1.2f, 1.2f), new Color(0.3f, 0.3f, 0.3f));
+            var sensor = Box("LaserSensor", new Vector3(-6.6f, 1.5f, 10), new Vector3(0.6f, 1.2f, 1.2f), SensorCol);
             var ls = sensor.AddComponent<LaserSensor>();
 
             Wall(-7, -1.5f, 14, 15, 5);
@@ -434,7 +464,7 @@ namespace JikkoToiro
             orb.name = "Orb";
             orb.transform.SetParent(root, false);
             orb.transform.position = new Vector3(3.5f, 0.5f, 10);
-            orb.GetComponent<Renderer>().sharedMaterial = Mat.Make(GemData.Colorless);
+            orb.GetComponent<Renderer>().sharedMaterial = MatFor(GemData.Colorless);
             Paint(orb).pearlRadius = 9f;
 
             Goal(new Vector3(0, 1, 21), Gem.Pearl);

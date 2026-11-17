@@ -57,6 +57,7 @@ namespace JikkoToiro
 
         public void Teleport(Vector3 pos, float yawDeg)
         {
+            if (cc == null) cc = GetComponent<CharacterController>();
             cc.enabled = false;
             transform.position = pos;
             cc.enabled = true;

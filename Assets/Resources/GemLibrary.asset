@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0d0ec64006ab146ae4097e4559b993, type: 3}
+  m_Name: GemLibrary
+  m_EditorClassIdentifier: 
+  prefabs:
+  - {fileID: 0}
+  - {fileID: 235954517529985136, guid: 778458e4c50527740b11c9435aabbeca, type: 3}
+  - {fileID: 2674306633176273276, guid: 639be9b51f4931346b6d2e51e6607e5a, type: 3}
+  - {fileID: 1955412876464465731, guid: a1f4bc929db984e43814af4b93c697f1, type: 3}
+  - {fileID: 2476526270482459389, guid: f1fec8351eed5cc419c1413afc36315c, type: 3}
+  - {fileID: 1387351024106195478, guid: c546e23e0405c644c83742f294f11852, type: 3}
+  - {fileID: 7354527897469311610, guid: a4077fde1dc2ab6439d78c32cd184f68, type: 3}
+  - {fileID: 3185378013432093178, guid: 5e3d12220a62af34eacfba9e3a5232cd, type: 3}
+  - {fileID: 703319560933352357, guid: 13b0520c028b7c841a99e917a4da0dc0, type: 3}
+  - {fileID: 5701960994079436636, guid: afa1974c8cbbdbb4ca1b486e71ae3439, type: 3}
+  - {fileID: 8512735175367193643, guid: acd2bdd6ec4652142b7c91a83cd6a5cf, type: 3}

@@ -43,6 +43,8 @@ namespace JikkoToiro
         Light glow;
         GameObject ice;
         GameObject windVis;
+        GemMarker marker;
+        Gem markerGem;
 
         void Init()
         {
@@ -62,6 +64,19 @@ namespace JikkoToiro
         }
 
         void Awake() => Init();
+
+#if UNITY_EDITOR
+        /// <summary>シーン上で初期色を変えた時、見た目もその色にする(Assets/Materials/Stage/Paint_○○.mat)。</summary>
+        void OnValidate()
+        {
+            if (Application.isPlaying) return;
+            var r = GetComponent<Renderer>();
+            if (r == null) return;
+            var m = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>($"{PaletteDir}/Paint_{gem}.mat");
+            if (m != null && r.sharedMaterial != m) r.sharedMaterial = m;
+        }
+#endif
+        public const string PaletteDir = "Assets/Materials/Stage";
         void OnEnable() => all.Add(this);
 
         void OnDisable()
@@ -69,12 +84,20 @@ namespace JikkoToiro
             all.Remove(this);
             if (ice != null) Destroy(ice);
             if (windVis != null) Destroy(windVis);
+            if (marker != null) Destroy(marker.gameObject);
+            marker = null;
         }
 
         public Bounds Bounds => rend != null ? rend.bounds : new Bounds(transform.position, transform.lossyScale);
 
         public void SetGem(Gem g)
         {
+            if (!Application.isPlaying)
+            {
+                // エディタでの配置中は値だけ変える(見た目は OnValidate でプレビュー)
+                gem = g;
+                return;
+            }
             Init();
             gem = g;
             if (g == Gem.Opal) opalStart = Time.time;
@@ -183,6 +206,15 @@ namespace JikkoToiro
             // 風: 風の柱を可視化
             if (e == Gem.Emerald) SpawnWindVisual();
             else if (windVis != null) { Destroy(windVis); windVis = null; }
+
+            // 付いている色の宝石を頭上に浮かべる
+            if (marker == null || markerGem != e)
+            {
+                if (marker != null) Destroy(marker.gameObject);
+                marker = null;
+                markerGem = e;
+                if (e != Gem.None && isActiveAndEnabled) marker = GemMarker.Create(this, e);
+            }
         }
 
         void SpawnIce()
