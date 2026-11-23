@@ -18,7 +18,9 @@ namespace JikkoToiro
 
         IEnumerator MeltRoutine()
         {
-            Fx.Flash(transform.position, new Color(1f, 0.5f, 0.15f), Mathf.Max(transform.lossyScale.x, transform.lossyScale.y) * 1.2f);
+            float size = Mathf.Max(transform.lossyScale.x, transform.lossyScale.y);
+            Fx.Flash(transform.position, new Color(1f, 0.5f, 0.15f), size * 1.2f);
+            Juice.Melted(transform.position, size);
             Vector3 s0 = transform.localScale;
             float t = 0f;
             while (t < 0.5f)

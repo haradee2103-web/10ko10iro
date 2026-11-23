@@ -103,6 +103,7 @@ namespace JikkoToiro
                 player.cam = cam;
             }
 
+            _ = Juice.I; // 効果音の合成と環境音の再生を始める
             titleScreen = TitleScreen.Create();
             LoadStage(PlayerPrefs.GetInt("jikko_last", 0));
             EnterTitle();
@@ -163,6 +164,7 @@ namespace JikkoToiro
 
         public void StartStage(int index)
         {
+            Juice.UiClick();
             LoadStage(index);
             PlayerPrefs.SetInt("jikko_last", stageIndex);
             SetState(State.Playing);
@@ -173,6 +175,7 @@ namespace JikkoToiro
             if (state != State.Playing) return;
             player.Teleport(spawnPos, spawnYaw);
             Toast(message);
+            Juice.Respawned();
         }
 
         public void OnGoal()
@@ -180,6 +183,8 @@ namespace JikkoToiro
             if (state != State.Playing) return;
             PlayerPrefs.SetInt($"jikko_clear_{stageIndex}", 1);
             PlayerPrefs.Save();
+            clearTime = Time.unscaledTime;
+            Juice.StageClear(Current.paintGem, player.cam != null ? player.cam.transform : player.transform);
             SetState(stageIndex >= StageCount - 1 ? State.AllClear : State.Clear);
         }
 
@@ -192,7 +197,13 @@ namespace JikkoToiro
         static bool IsCleared(int i) => PlayerPrefs.GetInt($"jikko_clear_{i}", 0) == 1;
 
         void EnterTitle() => SetState(State.Title);
-        void EnterSelect() => SetState(State.Select);
+        void EnterSelect()
+        {
+            Juice.UiClick();
+            SetState(State.Select);
+        }
+
+        float clearTime;
 
         void SetState(State s)
         {
@@ -317,18 +328,33 @@ namespace JikkoToiro
                 case State.Playing: DrawHud(w, h); break;
                 case State.Paused: DrawHud(w, h); DrawPause(w, h); break;
                 case State.Clear:
+                {
                     DrawHud(w, h);
-                    GUI.Box(new Rect(0, h * 0.3f, w, h * 0.35f), GUIContent.none, box);
-                    GUI.Label(new Rect(0, h * 0.33f, w, 90), "STAGE CLEAR!", big);
+                    // 帯が開き → 文字がはずんで出る → 説明がふわっと出る
+                    float t = Time.unscaledTime - clearTime;
+                    float band = Juice.OutCubic(t / 0.25f);
+                    float bh = h * 0.35f * band;
+                    GUI.Box(new Rect(0, h * 0.475f - bh / 2f, w, bh), GUIContent.none, box);
+                    DrawPopLabel(new Rect(0, h * 0.33f, w, 90), "STAGE CLEAR!", big, Juice.OutBack((t - 0.05f) / 0.35f), GemData.ColorOf(Current.paintGem));
+                    var prev = GUI.color;
+                    GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((t - 0.4f) / 0.3f));
                     GUI.Label(new Rect(0, h * 0.47f, w, 40), $"{GemData.NameOf(Current.paintGem)} のステージをクリアした！", center);
                     GUI.Label(new Rect(0, h * 0.53f, w, 40), "Enter / Space で次のステージへ", center);
+                    GUI.color = prev;
                     break;
+                }
                 case State.AllClear:
+                {
+                    float t = Time.unscaledTime - clearTime;
                     GUI.Box(new Rect(0, 0, w, h), GUIContent.none, box);
-                    GUI.Label(new Rect(0, h * 0.3f, w, 90), "全ステージクリア！", big);
+                    DrawPopLabel(new Rect(0, h * 0.3f, w, 90), "全ステージクリア！", big, Juice.OutBack((t - 0.05f) / 0.45f), Color.white);
+                    var prev = GUI.color;
+                    GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((t - 0.5f) / 0.4f));
                     GUI.Label(new Rect(0, h * 0.45f, w, 40), "十個十色 β版を遊んでくれてありがとう！", center);
                     GUI.Label(new Rect(0, h * 0.52f, w, 40), "Enter / Space でタイトルへ", center);
+                    GUI.color = prev;
                     break;
+                }
             }
         }
 
@@ -448,8 +474,8 @@ namespace JikkoToiro
             GUI.Label(new Rect(44, 18, 520, 34), $"STAGE {stageIndex + 1} / {StageCount}　{Current.title}", mid);
             GUI.Label(new Rect(22, 60, 540, 80), Current.hint, small);
 
-            // 照準
-            GUI.Label(new Rect(w / 2 - 10, h / 2 - 14, 20, 28), "+", new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
+            // 照準(当たった瞬間に広がって色が付く)
+            DrawCrosshair(w / 2f, h / 2f);
             if (!string.IsNullOrEmpty(player.LookInfo))
                 GUI.Label(new Rect(w / 2 - 200, h / 2 + 16, 400, 28), player.LookInfo, center);
 
@@ -484,6 +510,42 @@ namespace JikkoToiro
                 GUI.Box(new Rect(w / 2 - 280, h * 0.68f, 560, 40), GUIContent.none, box);
                 GUI.Label(new Rect(w / 2 - 280, h * 0.68f, 560, 40), toast, center);
             }
+        }
+
+        void DrawCrosshair(float cx, float cy)
+        {
+            float k = Juice.Crosshair;
+            float gap = 4f + 10f * k, len = 7f + 4f * k, th = 2f;
+            Color c = Color.Lerp(Color.white, Juice.CrosshairColor, Mathf.Clamp01(k * 2f));
+            Color shadow = new Color(0f, 0f, 0f, 0.5f);
+            var prev = GUI.color;
+            // 色は GUI.color で付ける(Swatch は色ごとにテクスチャを作るので、毎フレーム変わる色には使わない)
+            for (int pass = 0; pass < 2; pass++)
+            {
+                GUI.color = pass == 0 ? shadow : c;
+                float o = pass == 0 ? 1f : 0f;
+                Swatch(new Rect(cx - th / 2 + o, cy - gap - len + o, th, len), Color.white);
+                Swatch(new Rect(cx - th / 2 + o, cy + gap + o, th, len), Color.white);
+                Swatch(new Rect(cx - gap - len + o, cy - th / 2 + o, len, th), Color.white);
+                Swatch(new Rect(cx + gap + o, cy - th / 2 + o, len, th), Color.white);
+            }
+            Swatch(new Rect(cx - 1, cy - 1, 2, 2), Color.white);
+            GUI.color = prev;
+        }
+
+        /// <summary>scale(0→1、OutBack で少し行き過ぎる)で拡大しながら、影付きで文字を出す。</summary>
+        static void DrawPopLabel(Rect r, string text, GUIStyle style, float scale, Color tint)
+        {
+            if (scale <= 0.001f) return;
+            var m = GUI.matrix;
+            GUIUtility.ScaleAroundPivot(new Vector2(scale, scale), r.center);
+            var prevColor = style.normal.textColor;
+            style.normal.textColor = new Color(0f, 0f, 0f, 0.6f);
+            GUI.Label(new Rect(r.x + 3, r.y + 4, r.width, r.height), text, style);
+            style.normal.textColor = Color.Lerp(tint, Color.white, 0.35f);
+            GUI.Label(r, text, style);
+            style.normal.textColor = prevColor;
+            GUI.matrix = m;
         }
 
         void DrawPause(float w, float h)

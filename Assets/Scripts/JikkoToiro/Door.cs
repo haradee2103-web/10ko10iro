@@ -28,9 +28,14 @@ namespace JikkoToiro
             }
         }
 
+        bool wasOpen;
+
         void Update()
         {
-            Vector3 target = IsOpen ? closedPos + Vector3.down * (height + 0.05f) : closedPos;
+            bool open = IsOpen;
+            if (open && !wasOpen) Juice.DoorOpened(transform.position, transform.lossyScale);
+            wasOpen = open;
+            Vector3 target = open ? closedPos + Vector3.down * (height + 0.05f) : closedPos;
             transform.position = Vector3.MoveTowards(transform.position, target, 5f * Time.deltaTime);
         }
     }

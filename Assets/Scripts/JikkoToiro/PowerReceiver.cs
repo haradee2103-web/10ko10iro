@@ -20,8 +20,12 @@ namespace JikkoToiro
             if (r != null) mat = r.material;
         }
 
+        bool wasActive;
+
         void Update()
         {
+            if (IsActive && !wasActive) Juice.Activated(transform.position, new Color(1f, 0.85f, 0.25f));
+            wasActive = IsActive;
             if (mat != null)
                 Mat.SetEmission(mat, IsActive ? new Color(1f, 0.85f, 0.2f) * 2f : new Color(0.1f, 0.08f, 0.02f));
         }

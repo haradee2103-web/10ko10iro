@@ -37,6 +37,7 @@ namespace JikkoToiro
                 active = true;
                 break;
             }
+            if (active && !IsActive) Juice.Activated(transform.position, new Color(0.4f, 1f, 0.55f));
             IsActive = active;
             if (mat != null)
             {

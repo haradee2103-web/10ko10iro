@@ -29,9 +29,18 @@ namespace JikkoToiro
         float vy;
         Vector3 extVel;
         Vector3 windAccum;
-        LineRenderer beam;
-        Material beamMat;
+        LineRenderer beam, beamCore;
+        Material beamMat, beamCoreMat;
         float beamTimer;
+        const float BeamTime = 0.2f;
+
+        // カメラ演出(揺れ・反動・歩きの揺れ・着地の沈み込み)
+        bool camInit;
+        Vector3 camBase;
+        float baseFov;
+        float bobPhase, bobAmount;
+        bool wasGrounded = true;
+        float lastVy;
 
         void Awake()
         {
@@ -50,9 +59,45 @@ namespace JikkoToiro
             beamMat = Mat.MakeUnlit(Color.white, true);
             beam.sharedMaterial = beamMat;
             beam.positionCount = 2;
-            beam.widthMultiplier = 0.08f;
+            beam.widthMultiplier = 0.16f;
+            beam.widthCurve = new AnimationCurve(new Keyframe(0f, 0.35f), new Keyframe(1f, 1f)); // 先に行くほど太く
+            beam.numCapVertices = 4;
             beam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             beam.enabled = false;
+
+            // ビームの芯(白く細い線)。色の線と重ねて光って見せる
+            var cgo = new GameObject("BeamCore");
+            cgo.transform.SetParent(transform, false);
+            beamCore = cgo.AddComponent<LineRenderer>();
+            beamCoreMat = Mat.MakeUnlit(Color.white, true);
+            beamCore.sharedMaterial = beamCoreMat;
+            beamCore.positionCount = 2;
+            beamCore.widthMultiplier = 0.05f;
+            beamCore.widthCurve = beam.widthCurve;
+            beamCore.numCapVertices = 4;
+            beamCore.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            beamCore.enabled = false;
+        }
+
+        void ApplyCamera(Vector2 move, bool grounded, float dt)
+        {
+            if (cam == null) return;
+            if (!camInit)
+            {
+                camInit = true;
+                camBase = cam.transform.localPosition;
+                baseFov = cam.fieldOfView;
+            }
+            // 歩いている時だけ小さく上下に揺れる
+            float speed = new Vector2(cc.velocity.x, cc.velocity.z).magnitude;
+            float target = grounded && move.sqrMagnitude > 0.01f ? Mathf.Clamp01(speed / moveSpeed) : 0f;
+            bobAmount = Mathf.MoveTowards(bobAmount, target, dt * 4f);
+            bobPhase += dt * speed * 1.9f;
+            Vector3 bob = new Vector3(Mathf.Cos(bobPhase) * 0.025f, Mathf.Abs(Mathf.Sin(bobPhase)) * 0.045f, 0f) * bobAmount;
+
+            cam.transform.localPosition = camBase + bob + Juice.CamOffset;
+            cam.transform.localRotation = Quaternion.Euler(pitch - Juice.CamPitch, 0f, Juice.CamRoll);
+            cam.fieldOfView = baseFov + Juice.FovAdd;
         }
 
         public void Teleport(Vector3 pos, float yawDeg)
@@ -66,6 +111,8 @@ namespace JikkoToiro
             vy = 0f;
             extVel = Vector3.zero;
             windAccum = Vector3.zero;
+            wasGrounded = true;
+            lastVy = 0f;
         }
 
         /// <summary>エメラルドの風から呼ばれる(加速度)。</summary>
@@ -94,7 +141,6 @@ namespace JikkoToiro
                 pitch = Mathf.Clamp(pitch - md.y * mouseSensitivity, -85f, 85f);
             }
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
-            if (cam != null) cam.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
 
             // ---- 移動
             Vector3 wish = transform.forward * move.y + transform.right * move.x;
@@ -104,7 +150,11 @@ namespace JikkoToiro
             float accelY = gravity + windAccum.y;
             bool grounded = cc.isGrounded;
             if (grounded && vy < 0f && accelY <= 0f) vy = -2f;
-            if (grounded && jump) vy = jumpSpeed;
+            if (grounded && jump)
+            {
+                vy = jumpSpeed;
+                Juice.Jumped();
+            }
             vy += accelY * dt;
             if (windAccum.y > 0f) vy = Mathf.Min(vy, 8f);
 
@@ -123,6 +173,13 @@ namespace JikkoToiro
             var flags = cc.Move((wish + extVel) * dt + Vector3.up * (vy * dt));
             if ((flags & CollisionFlags.Above) != 0 && vy > 0f) vy = 0f;
 
+            // 着地: 落ちてきた速さに応じて沈み込みと音
+            bool groundedNow = cc.isGrounded;
+            if (groundedNow && !wasGrounded && lastVy < -4f && inputEnabled) Juice.Landed(-lastVy);
+            wasGrounded = groundedNow;
+            lastVy = vy;
+            ApplyCamera(move, groundedNow, dt);
+
             // ---- ビーム
             UpdateLook();
             if (inputEnabled && mouse != null && Cursor.lockState == CursorLockMode.Locked)
@@ -132,11 +189,16 @@ namespace JikkoToiro
             }
             if (beam.enabled)
             {
-                beamTimer -= dt;
+                // 太く出て、細くなりながら消える
+                beamTimer -= Time.unscaledDeltaTime;
+                float k = Mathf.Clamp01(beamTimer / BeamTime);
                 Color c = beamMat.HasProperty("_BaseColor") ? beamMat.GetColor("_BaseColor") : Color.white;
-                c.a = Mathf.Clamp01(beamTimer / 0.15f);
+                c.a = k;
                 Mat.SetColor(beamMat, c);
-                if (beamTimer <= 0f) beam.enabled = false;
+                Mat.SetColor(beamCoreMat, new Color(1f, 1f, 1f, k));
+                beam.widthMultiplier = 0.2f * k * k + 0.02f;
+                beamCore.widthMultiplier = 0.06f * k;
+                if (beamTimer <= 0f) beam.enabled = beamCore.enabled = false;
             }
 
             // ---- 落下・水・ゴール判定
@@ -202,6 +264,7 @@ namespace JikkoToiro
             if (!paint && !gm.Current.allowBleach)
             {
                 gm.Toast("このステージでは脱色ビームが使えない！");
+                Juice.Deny();
                 return;
             }
 
@@ -210,24 +273,28 @@ namespace JikkoToiro
             Vector3 end = any ? hit.point : ray.origin + ray.direction * beamRange;
             Color col = paint ? GemData.ColorOf(gm.Current.paintGem) : new Color(0.95f, 0.95f, 0.95f);
             ShowBeam(end, col);
+            Juice.Fire(paint);
 
             if (target == null) return;
             if (paint)
             {
-                if (!target.canPaint) gm.Toast("これには塗れない");
-                else if (target.gem != Gem.None) gm.Toast("もう色が付いている。先に右クリックで脱色しよう");
+                if (!target.canPaint) { gm.Toast("これには塗れない"); Juice.Deny(); }
+                else if (target.gem != Gem.None) { gm.Toast("もう色が付いている。先に右クリックで脱色しよう"); Juice.Deny(); }
                 else
                 {
                     target.SetGem(gm.Current.paintGem);
-                    Fx.Flash(hit.point, col, 1.6f);
+                    target.Pulse();
+                    Juice.PaintHit(hit.point, hit.normal, gm.Current.paintGem);
                 }
             }
             else
             {
                 if (target.gem == Gem.None) return;
-                if (!target.canBleach) { gm.Toast("これは脱色できない"); return; }
+                if (!target.canBleach) { gm.Toast("これは脱色できない"); Juice.Deny(); return; }
+                Gem removed = target.gem;
                 target.SetGem(Gem.None);
-                Fx.Flash(hit.point, Color.white, 1.6f);
+                target.Pulse();
+                Juice.BleachHit(hit.point, hit.normal, removed);
             }
         }
 
@@ -236,10 +303,16 @@ namespace JikkoToiro
             Vector3 start = cam.transform.position + cam.transform.right * 0.25f - cam.transform.up * 0.2f + cam.transform.forward * 0.3f;
             beam.SetPosition(0, start);
             beam.SetPosition(1, end);
+            beamCore.SetPosition(0, start);
+            beamCore.SetPosition(1, end);
             c.a = 1f;
             Mat.SetColor(beamMat, c);
-            beam.enabled = true;
-            beamTimer = 0.15f;
+            Mat.SetColor(beamCoreMat, Color.white);
+            beam.widthMultiplier = 0.22f;
+            beamCore.widthMultiplier = 0.06f;
+            beam.enabled = beamCore.enabled = true;
+            beamTimer = BeamTime;
+            Juice.BeamTrail(start, end, c);
         }
     }
 }

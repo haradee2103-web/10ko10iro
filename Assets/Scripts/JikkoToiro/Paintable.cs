@@ -45,6 +45,8 @@ namespace JikkoToiro
         GameObject windVis;
         GemMarker marker;
         Gem markerGem;
+        Color baseEmission;
+        float pulse; // 1→0。塗った/脱色した瞬間に白く光らせる
 
         void Init()
         {
@@ -125,10 +127,18 @@ namespace JikkoToiro
         public float OpalPhaseRemaining =>
             GemData.OpalPhaseSeconds - Mathf.Repeat(Time.time - opalStart, GemData.OpalPhaseSeconds);
 
+        /// <summary>塗った・脱色した瞬間に、物全体を一瞬白く光らせる(手応え用)。</summary>
+        public void Pulse() => pulse = 1f;
+
         void Update()
         {
             Refresh(false);
             Tick();
+            if (pulse > 0f && mat != null)
+            {
+                pulse = Mathf.Max(0f, pulse - Time.unscaledDeltaTime / 0.35f);
+                Mat.SetEmission(mat, Color.Lerp(baseEmission, Color.white * 1.2f, pulse * pulse));
+            }
         }
 
         void Refresh(bool force)
@@ -156,6 +166,7 @@ namespace JikkoToiro
                 Color em = GemData.EmissionOf(e);
                 if (gem == Gem.Opal) em += new Color(0.15f, 0.15f, 0.2f); // オパールは常にうっすら光る
                 Mat.SetEmission(mat, em);
+                baseEmission = em;
                 if (mat.HasProperty("_Smoothness"))
                     mat.SetFloat("_Smoothness", e == Gem.None ? 0.15f : 0.75f);
             }
