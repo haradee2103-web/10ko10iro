@@ -14,7 +14,7 @@ namespace JikkoToiro
     {
         public static GameManager Instance { get; private set; }
 
-        enum State { Title, Playing, Paused, Clear, AllClear }
+        enum State { Title, Select, Playing, Paused, Clear, AllClear }
 
         [Tooltip("空なら同じシーンの StageInfo を自動で集める")]
         public StageInfo[] stages;
@@ -25,6 +25,8 @@ namespace JikkoToiro
         Vector3 spawnPos;
         float spawnYaw;
         PlayerController player;
+        TitleScreen titleScreen;
+        float titleTime; // タイトルに入ってからの時間(フェードイン用)
         Light sun;
         float sunIntensity = 1f;
         AmbientMode ambientMode;
@@ -101,6 +103,7 @@ namespace JikkoToiro
                 player.cam = cam;
             }
 
+            titleScreen = TitleScreen.Create();
             LoadStage(PlayerPrefs.GetInt("jikko_last", 0));
             EnterTitle();
         }
@@ -189,10 +192,19 @@ namespace JikkoToiro
         static bool IsCleared(int i) => PlayerPrefs.GetInt($"jikko_clear_{i}", 0) == 1;
 
         void EnterTitle() => SetState(State.Title);
+        void EnterSelect() => SetState(State.Select);
 
         void SetState(State s)
         {
+            if (s == State.Title && state != State.Title) titleTime = 0f;
             state = s;
+            // タイトルとステージ選択の間は、専用カメラで宝石の輪を映す
+            bool menu = s == State.Title || s == State.Select;
+            if (titleScreen != null)
+            {
+                if (menu) titleScreen.Show(); else titleScreen.Hide();
+                if (player != null && player.cam != null) player.cam.enabled = !menu;
+            }
             bool playing = s == State.Playing;
             player.inputEnabled = playing;
             Cursor.lockState = playing ? CursorLockMode.Locked : CursorLockMode.None;
@@ -213,12 +225,17 @@ namespace JikkoToiro
             switch (state)
             {
                 case State.Title:
-                    // 数字キーでもステージを選べる (1〜9, 0 = 10)
-                    for (int i = 0; i < Mathf.Min(StageCount, 10); i++)
-                    {
-                        Key k = i == 9 ? Key.Digit0 : Key.Digit1 + i;
-                        if (kb[k].wasPressedThisFrame) { StartStage(i); break; }
-                    }
+                    titleTime += Time.unscaledDeltaTime;
+                    if (TryStageKey(kb)) break;
+                    // クリックは「離した時」に進める(押した時に進めると、同じクリックがステージ選択のボタンに届いてしまう)
+                    if (titleTime > 0.4f &&
+                        (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame ||
+                         (mouse != null && mouse.leftButton.wasReleasedThisFrame)))
+                        EnterSelect();
+                    break;
+                case State.Select:
+                    if (TryStageKey(kb)) break;
+                    if (kb.escapeKey.wasPressedThisFrame) EnterTitle();
                     break;
                 case State.Playing:
                     if (kb.escapeKey.wasPressedThisFrame) SetState(State.Paused);
@@ -240,6 +257,17 @@ namespace JikkoToiro
                     if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) EnterTitle();
                     break;
             }
+        }
+
+        // 数字キーでステージを選ぶ (1〜9, 0 = 10)
+        bool TryStageKey(Keyboard kb)
+        {
+            for (int i = 0; i < Mathf.Min(StageCount, 10); i++)
+            {
+                Key k = i == 9 ? Key.Digit0 : Key.Digit1 + i;
+                if (kb[k].wasPressedThisFrame) { StartStage(i); return true; }
+            }
+            return false;
         }
 
         // ---------------------------------------------------------------- UI (IMGUI: プロト用)
@@ -285,6 +313,7 @@ namespace JikkoToiro
             switch (state)
             {
                 case State.Title: DrawTitle(w, h); break;
+                case State.Select: DrawSelect(w, h); break;
                 case State.Playing: DrawHud(w, h); break;
                 case State.Paused: DrawHud(w, h); DrawPause(w, h); break;
                 case State.Clear:
@@ -303,11 +332,91 @@ namespace JikkoToiro
             }
         }
 
+        // ロゴの4文字。時間とともに10色を順にめぐる
+        static readonly string[] LogoChars = { "十", "個", "十", "色" };
+        static readonly Gem[] LogoCycle =
+        {
+            Gem.Ruby, Gem.Topaz, Gem.Emerald, Gem.Sapphire, Gem.Amethyst,
+            Gem.Opal, Gem.Diamond, Gem.Pearl, Gem.Garnet, Gem.Onyx,
+        };
+        GUIStyle logo, logoShadow, sub, prompt, foot;
+
+        static Color LogoColor(int charIndex, float t)
+        {
+            float f = Mathf.Repeat(t * 0.6f + charIndex * 2.5f, LogoCycle.Length);
+            int a = Mathf.FloorToInt(f) % LogoCycle.Length, b = (a + 1) % LogoCycle.Length;
+            Color c = Color.Lerp(GemData.ColorOf(LogoCycle[a]), GemData.ColorOf(LogoCycle[b]), Mathf.SmoothStep(0f, 1f, f - Mathf.Floor(f)));
+            // 暗いオニキス・ガーネットは背景に沈むので明るめに寄せる
+            return Color.Lerp(c, Color.white, 0.18f + Mathf.Max(0f, 0.5f - c.maxColorComponent));
+        }
+
         void DrawTitle(float w, float h)
         {
+            float t = Time.unscaledTime;
+            float fade = Mathf.Clamp01(titleTime / 1.2f);
+            int logoSize = Mathf.RoundToInt(Mathf.Clamp(h * 0.16f, 56f, 200f));
+            if (logo == null || logo.fontSize != logoSize)
+            {
+                logo = new GUIStyle(GUI.skin.label) { fontSize = logoSize, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                logoShadow = new GUIStyle(logo);
+                sub = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(logoSize * 0.2f), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                prompt = new GUIStyle(sub) { fontSize = Mathf.RoundToInt(logoSize * 0.17f) };
+                foot = new GUIStyle(small) { wordWrap = false };
+            }
+
+            // ロゴ「十個十色」(1文字ずつ色を変え、少し上下に揺らす)
+            float charW = logoSize * 1.05f;
+            float lx = (w - charW * LogoChars.Length) / 2f;
+            float ly = h * 0.1f + (1f - fade) * 30f;
+            for (int i = 0; i < LogoChars.Length; i++)
+            {
+                float bob = Mathf.Sin(t * 1.8f + i * 0.9f) * logoSize * 0.03f;
+                var r = new Rect(lx + i * charW, ly + bob, charW, logoSize * 1.25f);
+                logoShadow.normal.textColor = new Color(0f, 0f, 0f, 0.6f * fade);
+                GUI.Label(new Rect(r.x + logoSize * 0.04f, r.y + logoSize * 0.05f, r.width, r.height), LogoChars[i], logoShadow);
+                Color c = LogoColor(i, t);
+                c.a = fade;
+                logo.normal.textColor = c;
+                GUI.Label(r, LogoChars[i], logo);
+            }
+
+            float y = ly + logoSize * 1.25f;
+            sub.normal.textColor = new Color(1f, 1f, 1f, 0.85f * fade);
+            GUI.Label(new Rect(0, y, w, sub.fontSize * 1.6f), "J I K K O   T O I R O", sub);
+
+            // 10色のライン(ステージ順)
+            float sw = Mathf.Min(w * 0.5f, logoSize * 4f), seg = sw / 10f;
+            float sx = (w - sw) / 2f, sy = y + sub.fontSize * 1.9f;
+            for (int i = 0; i < 10; i++)
+            {
+                Color c = GemData.ColorOf(i < StageCount ? GemOf(i) : LogoCycle[i]);
+                c.a = fade;
+                Swatch(new Rect(sx + i * seg + 1, sy, seg - 2, 4), c);
+            }
+
+            // スタートの案内(点滅)
+            if (titleTime > 0.6f)
+            {
+                float blink = 0.55f + 0.45f * Mathf.Cos(t * 3.2f);
+                prompt.normal.textColor = new Color(1f, 1f, 1f, blink);
+                GUI.Label(new Rect(0, h * 0.86f, w, prompt.fontSize * 1.6f), "クリック または Enter でスタート", prompt);
+            }
+
+            // クリア数と版表記
+            int cleared = 0;
+            for (int i = 0; i < StageCount; i++) if (IsCleared(i)) cleared++;
+            foot.normal.textColor = new Color(1f, 1f, 1f, 0.6f * fade);
+            foot.alignment = TextAnchor.LowerLeft;
+            GUI.Label(new Rect(16, h - 36, 400, 26), $"★ {cleared} / {StageCount}", foot);
+            foot.alignment = TextAnchor.LowerRight;
+            GUI.Label(new Rect(w - 416, h - 36, 400, 26), "β版プロトタイプ", foot);
+        }
+
+        void DrawSelect(float w, float h)
+        {
             GUI.Box(new Rect(0, 0, w, h), GUIContent.none, box);
-            GUI.Label(new Rect(0, h * 0.08f, w, 90), "十個十色", big);
-            GUI.Label(new Rect(0, h * 0.08f + 80, w, 30), "JIKKO TOIRO  ―  PAINT & BLEACH 派生作  β版プロトタイプ", center);
+            GUI.Label(new Rect(0, h * 0.08f, w, 90), "ステージ選択", big);
+            GUI.Label(new Rect(0, h * 0.08f + 80, w, 30), "遊ぶステージを選んでください(Esc でタイトルへ)", center);
 
             float bw = Mathf.Min(220f, (w - 120f) / 5f), bh = 92f, gap = 14f;
             float gx = (w - (bw * 5 + gap * 4)) / 2f, gy = h * 0.32f;
@@ -384,7 +493,7 @@ namespace JikkoToiro
             float bw = 280, bh = 50, x = (w - bw) / 2, y = h * 0.42f;
             if (GUI.Button(new Rect(x, y, bw, bh), "つづける (Esc)")) SetState(State.Playing);
             if (GUI.Button(new Rect(x, y + 64, bw, bh), "やり直す (R)")) StartStage(stageIndex);
-            if (GUI.Button(new Rect(x, y + 128, bw, bh), "ステージ選択へ")) EnterTitle();
+            if (GUI.Button(new Rect(x, y + 128, bw, bh), "ステージ選択へ")) EnterSelect();
         }
     }
 }
