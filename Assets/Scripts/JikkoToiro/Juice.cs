@@ -12,11 +12,13 @@ namespace JikkoToiro
     {
         // ---- 調整用の数値(再生中にインスペクターで変えられる)
         [Header("カメラ")]
-        public float shakeMove = 0.18f;    // 揺れの最大移動量(m)
-        public float shakeRoll = 2.5f;     // 揺れの最大傾き(度)
-        public float shakeDecay = 1.8f;    // 揺れの収まる速さ
-        public float recoilDegrees = 1.6f; // 発射時の反動(度)
-        public float fovPunch = 4f;        // 着弾時の視野角の広がり(度)
+        // 視点の揺れは控えめ(酔いにくさ優先)。強くしたい時はここを上げる
+        public float shakeMove = 0.05f;    // 揺れの最大移動量(m)
+        public float shakeRoll = 0.5f;     // 揺れの最大傾き(度)
+        public float shakeDecay = 2.6f;    // 揺れの収まる速さ
+        public float recoilDegrees = 0.5f; // 発射時の反動(度)
+        public float fovPunch = 1.5f;      // 着弾時の視野角の広がり(度)
+        public float landDipScale = 0.4f;  // 着地の沈み込みの強さ(1 = 元の強さ)
         [Header("時間")]
         public float hitStop = 0.04f;      // 塗れた瞬間に止める時間(秒)
         [Header("音")]
@@ -246,7 +248,7 @@ namespace JikkoToiro
         {
             var j = I;
             float k = Mathf.InverseLerp(4f, 16f, fallSpeed);
-            j.landDip = Mathf.Max(j.landDip, Mathf.Lerp(0.06f, 0.22f, k));
+            j.landDip = Mathf.Max(j.landDip, Mathf.Lerp(0.06f, 0.22f, k) * j.landDipScale);
             if (k > 0.6f) j.AddTrauma(0.15f * k);
             j.Play(Sfx.Land, Mathf.Lerp(0.3f, 0.7f, k), Random.Range(0.9f, 1.1f));
         }
@@ -355,7 +357,7 @@ namespace JikkoToiro
             // カメラの揺れ(trauma の2乗で、小さな揺れは控えめ・大きな揺れは派手に)
             trauma = Mathf.Max(0f, trauma - shakeDecay * dt);
             float s = trauma * trauma;
-            float t = Time.unscaledTime * 22f;
+            float t = Time.unscaledTime * 14f; // 低めの周波数で、ガタガタではなくゆらっと揺れる
             Vector3 shake = new Vector3(Mathf.PerlinNoise(t, 0.1f) - 0.5f, Mathf.PerlinNoise(0.2f, t) - 0.5f, 0f) * 2f * shakeMove * s;
             CamRoll = (Mathf.PerlinNoise(t, t * 0.5f) - 0.5f) * 2f * shakeRoll * s;
 

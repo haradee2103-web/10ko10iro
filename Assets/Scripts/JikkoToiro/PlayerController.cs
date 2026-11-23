@@ -93,7 +93,7 @@ namespace JikkoToiro
             float target = grounded && move.sqrMagnitude > 0.01f ? Mathf.Clamp01(speed / moveSpeed) : 0f;
             bobAmount = Mathf.MoveTowards(bobAmount, target, dt * 4f);
             bobPhase += dt * speed * 1.9f;
-            Vector3 bob = new Vector3(Mathf.Cos(bobPhase) * 0.025f, Mathf.Abs(Mathf.Sin(bobPhase)) * 0.045f, 0f) * bobAmount;
+            Vector3 bob = new Vector3(Mathf.Cos(bobPhase) * 0.008f, Mathf.Abs(Mathf.Sin(bobPhase)) * 0.018f, 0f) * bobAmount;
 
             cam.transform.localPosition = camBase + bob + Juice.CamOffset;
             cam.transform.localRotation = Quaternion.Euler(pitch - Juice.CamPitch, 0f, Juice.CamRoll);
