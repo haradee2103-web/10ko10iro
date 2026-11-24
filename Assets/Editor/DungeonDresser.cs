@@ -9,7 +9,8 @@ namespace JikkoToiroEditor
 {
     /// <summary>
     /// シーンに配置済みのステージを Low Poly Dungeons Lite のプレハブでダンジョン風に飾るエディタ拡張。
-    /// 床(Floor / Ledge)と壁(Wall)の箱はそのまま残して当たり判定に使い、見た目だけを床タイル・石壁で覆う。
+    /// 全ステージを屋内にする: 床・壁・天井・支柱の箱は当たり判定としてだけ残して表示を消し、見える面はすべて
+    /// アセット(床タイル・石壁・上下逆さの床タイルの天井・柱)で覆う。壁の無いステージは見た目だけの壁・天井・谷底で囲む。
     /// 柱・松明・壁飾り・小物も置くが、どれも当たり判定は切ってあるので、仕掛けや遊び方は変わらない。
     /// メニュー: 十個十色 > ステージをダンジョン風に飾る / ダンジョンの飾りを外す
     /// ※ 何度実行しても、前回の飾りを消してから飾り直す。「ステージをシーンに配置」で作り直した後は、もう一度実行する。
@@ -19,18 +20,24 @@ namespace JikkoToiroEditor
         const string PrefabDir = "Assets/LowPolyDungeonsLite/Prefabs";
         const string DecoName = "DungeonDeco";
         const string GroundPrefab = "Ground_01"; // 床・天井タイル(4m 四方。天井は上下逆さにして使う。見本シーンと同じ使い方)
-        const string BaseMatPath = "Assets/Materials/Stage/DungeonBase.mat";
         const float Tile = 4f;             // 床タイル・壁の基本の大きさ(m)
         const float PanelDepth = 0.24f;    // 壁の表面に貼る石壁の厚み
         const float PanelEmbed = 0.1f;     // そのうち箱に埋める分(残りが手前に出る)
         const float TorchSpacing = 8f;
         const int MaxTorchesPerStage = 8;
 
-        static readonly string[] FloorPrefixes = { "Floor", "Ledge" };
+        // 床として覆う箱(高台・橋板・水底も含む)。色の付く仕掛け(Paintable)が付いた物は対象外
+        const string BedPrefix = "WaterBed";
+        static readonly string[] FloorPrefixes = { "Floor", "Ledge", "BridgeTile", BedPrefix };
         static readonly string[] WallPrefixes = { "Wall" };
+        static readonly string[] PostPrefixes = { "FanPost", "OrbPost" };
         const string CeilingPrefix = "Ceiling";
-        const string WaterPrefix = "Water";        // 水場も天井で覆う範囲に入れる
+        const string WaterPrefix = "Water";        // 水場も天井で覆う範囲に入れる(水底 WaterBed は床として先に拾う)
         const float GrateChance = 0.12f;           // 床タイル1枚あたり、鉄格子を埋め込む確率
+        // 壁の無いステージを囲む、見た目だけの部屋
+        const float OpenRoomHeight = 5f;           // 床から天井まで
+        const float OpenPitDepth = 13f;            // 谷底の深さ(落ちてやり直しになる高さ -12m より下)
+        const float OpenMargin = 4f;               // 床の端から壁までの余白(風で飛ばされる先も谷間に見えるように)
 
         class Kit
         {
@@ -77,10 +84,9 @@ namespace JikkoToiroEditor
                 EditorUtility.DisplayDialog("十個十色", $"{PrefabDir} に Ground_01 / Wall_27 のプレハブが見つかりません。", "OK");
                 return -1;
             }
-            var baseMat = BaseMaterial();
             var stages = Object.FindObjectsByType<StageInfo>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .OrderBy(s => s.index).ToArray();
-            foreach (var s in stages) Dress(s, kit, baseMat);
+            foreach (var s in stages) Dress(s, kit);
             MarkDirty();
             return stages.Length;
         }
@@ -116,18 +122,6 @@ namespace JikkoToiroEditor
             };
         }
 
-        /// <summary>床・壁の箱の側面や上面に使う、暗い石の色。</summary>
-        static Material BaseMaterial()
-        {
-            var m = AssetDatabase.LoadAssetAtPath<Material>(BaseMatPath);
-            if (m != null) return m;
-            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            m = new Material(shader);
-            Mat.SetColor(m, new Color(0.24f, 0.22f, 0.21f));
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.08f);
-            AssetDatabase.CreateAsset(m, BaseMatPath);
-            return m;
-        }
 
         // ================================================================ 箱の見分けと大きさ
         struct Box
@@ -135,17 +129,23 @@ namespace JikkoToiroEditor
             public Transform t;
             public Bounds b;
             public bool isFloor;
-            public bool isCeiling; // シーンに元からある天井(ダイヤの暗い部屋など)
+            public bool isCeiling;  // シーンに元からある天井(ダイヤの暗い部屋など)
+            public bool isPost;     // 細い支柱(橋の下の柱など)
+            public bool isBed;      // 水底
+            public bool isVirtual;  // 見た目だけの箱(シーンに物は無い)
+            public bool isHeader;   // 天井の高さの違う部屋の境目をふさぐ、壁の上の見た目だけの壁
+            public float decoBaseY; // 見た目だけの壁で、松明などを付ける床の高さ
         }
 
-        /// <summary>仕掛けの付いていない、90度単位で置かれた立方体の床・壁・天井だけを対象にする。</summary>
+        /// <summary>仕掛けの付いていない、90度単位で置かれた立方体の床・壁・天井・支柱だけを対象にする。</summary>
         static bool TryGetStructure(Transform t, out Box box)
         {
             box = default;
             bool floor = FloorPrefixes.Any(p => t.name.StartsWith(p));
             bool ceiling = !floor && t.name.StartsWith(CeilingPrefix);
-            bool wall = !floor && !ceiling && WallPrefixes.Any(p => t.name.StartsWith(p));
-            if (!floor && !wall && !ceiling) return false;
+            bool post = !floor && !ceiling && PostPrefixes.Any(p => t.name.StartsWith(p));
+            bool wall = !floor && !ceiling && !post && WallPrefixes.Any(p => t.name.StartsWith(p));
+            if (!floor && !wall && !ceiling && !post) return false;
             foreach (var c in t.GetComponents<Component>())
                 if (!(c is Transform || c is MeshFilter || c is MeshRenderer || c is BoxCollider)) return false;
             var mf = t.GetComponent<MeshFilter>();
@@ -156,7 +156,12 @@ namespace JikkoToiroEditor
             Vector3 s = t.lossyScale;
             bool swap = Mathf.Abs(Mathf.Repeat(e.y, 180f) - 90f) < 1f;
             var size = new Vector3(Mathf.Abs(swap ? s.z : s.x), Mathf.Abs(s.y), Mathf.Abs(swap ? s.x : s.z));
-            box = new Box { t = t, b = new Bounds(t.position, size), isFloor = floor, isCeiling = ceiling };
+            box = new Box
+            {
+                t = t, b = new Bounds(t.position, size),
+                isFloor = floor, isCeiling = ceiling, isPost = post,
+                isBed = floor && t.name.StartsWith(BedPrefix),
+            };
             return true;
         }
 
@@ -174,23 +179,25 @@ namespace JikkoToiroEditor
             var deco = stage.Find(DecoName);
             bool any = deco != null;
             if (deco != null) Undo.DestroyObjectImmediate(deco.gameObject);
-            // 箱のマテリアルを元に戻す
+            // 箱の表示とマテリアルを元に戻す
             foreach (var t in stage.GetComponentsInChildren<Transform>(true))
             {
                 if (!TryGetStructure(t, out var box)) continue;
                 var r = t.GetComponent<MeshRenderer>();
+                if (r == null) continue;
                 var orig = AssetDatabase.LoadAssetAtPath<Material>($"{Paintable.PaletteDir}/{(box.isFloor ? "Floor" : "Wall")}.mat");
-                if (r != null && orig != null && r.sharedMaterial != orig)
+                if (!r.enabled || (orig != null && r.sharedMaterial != orig))
                 {
                     Undo.RecordObject(r, "Undress Dungeon");
-                    r.sharedMaterial = orig;
+                    r.enabled = true;
+                    if (orig != null) r.sharedMaterial = orig;
                     any = true;
                 }
             }
             return any;
         }
 
-        static void Dress(StageInfo stage, Kit kit, Material baseMat)
+        static void Dress(StageInfo stage, Kit kit)
         {
             Transform root = stage.transform;
             Undress(root);
@@ -203,10 +210,11 @@ namespace JikkoToiroEditor
             var propsT = new GameObject("Props").transform; propsT.SetParent(deco, false);
             var ceilT = new GameObject("Ceiling").transform; ceilT.SetParent(deco, false);
 
-            // 床・壁・天井と、それ以外(仕掛け・ゴールなど。小物を置かない場所)を分ける
+            // 床・壁・天井・支柱と、それ以外(仕掛け・ゴールなど。小物を置かない場所)を分ける
             var floors = new List<Box>();
             var walls = new List<Box>();
             var ceilings = new List<Box>();
+            var posts = new List<Box>();
             var waters = new List<Bounds>();
             var keepOut = new List<Bounds>();
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
@@ -216,6 +224,7 @@ namespace JikkoToiroEditor
                 {
                     if (box.isFloor) floors.Add(box);
                     else if (box.isCeiling) ceilings.Add(box);
+                    else if (box.isPost) posts.Add(box);
                     else walls.Add(box);
                     continue;
                 }
@@ -229,48 +238,171 @@ namespace JikkoToiroEditor
                 keepOut.Add(kb);
             }
             keepOut.Add(new Bounds(root.TransformPoint(stage.spawn), Vector3.one * 5f));
+            if (floors.Count == 0) return;
 
             var rng = new System.Random(1000 + stage.index * 97);
-            float lowestTop = floors.Count > 0 ? floors.Min(f => f.b.max.y) : 0f;
+            // 遊ぶ床の高さ(水底を除いた、いちばん低い床の上面)
+            float playTop = floors.Where(f => !f.isBed).Select(f => f.b.max.y).DefaultIfEmpty(0f).Min();
+            var ceilRects = CeilingRects(floors, waters, walls);
+
+            // 壁の無いステージ(パールの谷間など)は、見た目だけの壁・天井・谷底で囲んで屋内にする
+            // (当たり判定は付けない。風で橋の外へ落とす等の遊び方を変えないため)
+            bool open = walls.Count == 0;
+            if (open)
+            {
+                Bounds area = floors[0].b;
+                foreach (var f in floors) area.Encapsulate(f.b);
+                foreach (var w in waters) area.Encapsulate(w);
+                float ceilH = floors.Max(f => f.b.max.y) + OpenRoomHeight;
+                float pitY = playTop - OpenPitDepth;
+                float x0 = area.min.x - OpenMargin, x1 = area.max.x + OpenMargin;
+                float z0 = area.min.z - OpenMargin, z1 = area.max.z + OpenMargin;
+                walls.Add(Virtual(x0 - 1f, x0, z0 - 1f, z1 + 1f, pitY, ceilH, playTop));
+                walls.Add(Virtual(x1, x1 + 1f, z0 - 1f, z1 + 1f, pitY, ceilH, playTop));
+                walls.Add(Virtual(x0, x1, z0 - 1f, z0, pitY, ceilH, playTop));
+                walls.Add(Virtual(x0, x1, z1, z1 + 1f, pitY, ceilH, playTop));
+                var pit = Virtual(x0, x1, z0, z1, pitY - 1f, pitY, pitY);
+                pit.isFloor = true;
+                floors.Add(pit);
+                var rect = new Bounds(new Vector3((x0 + x1) / 2f, ceilH, (z0 + z1) / 2f), new Vector3(x1 - x0, 0f, z1 - z0));
+                ceilRects.Add((rect, ceilH));
+            }
+            float lowestTop = floors.Min(f => f.b.max.y);
+
+            // 天井の高さが違う部屋の境目では、低い壁の上から天井まで見た目だけの壁を足してすき間をふさぐ
+            foreach (var w in walls.ToArray())
+            {
+                if (w.isVirtual) continue;
+                float hc = ceilRects.Where(c => OverlapXZ(w.b, c.rect, 0.3f)).Select(c => c.h).DefaultIfEmpty(0f).Max();
+                if (hc <= w.b.max.y + 0.1f) continue;
+                var head = Virtual(w.b.min.x, w.b.max.x, w.b.min.z, w.b.max.z, w.b.max.y, hc, w.b.max.y);
+                head.isHeader = true;
+                walls.Add(head);
+            }
+
+            // 面が隠れているかの判定に使う「中身の詰まった所」(床・壁・天井・天井タイルの板)
+            var solids = floors.Concat(walls).Concat(ceilings).Concat(posts).Select(s => s.b).ToList();
+            foreach (var (rect, h) in ceilRects)
+                solids.Add(new Bounds(new Vector3(rect.center.x, h + 0.5f, rect.center.z), new Vector3(rect.size.x, 1f, rect.size.z)));
+
+            // ---- 床: 上面はタイル(と鉄格子)、見える側面は石壁
             foreach (var f in floors)
             {
-                SetMaterial(f.t, baseMat);
+                Hide(f.t);
                 DressFloor(f, kit, floorsT, keepOut, rng);
-                DressRaisedSides(f, lowestTop, kit, wallsT);
+                if (f.isBed || f.isVirtual) continue;
+                bool raised = f.b.max.y > playTop + 0.5f;
+                foreach (var nrm in Sides)
+                {
+                    // 水に面した縁は、水底までプールの壁にする
+                    bool byWater = waters.Any(w => w.Contains(FacePoint(f.b, nrm, 0.06f) + Vector3.up * (f.b.extents.y - 0.1f)));
+                    if (!(raised || byWater || open)) continue;
+                    if (FaceHidden(f.b, nrm, solids)) continue;
+                    var face = f.b;
+                    if (byWater && lowestTop < face.min.y) face.SetMinMax(new Vector3(face.min.x, lowestTop, face.min.z), face.max);
+                    PanelFace(face, nrm, kit, wallsT);
+                }
+                // 谷間の上の足場は、下から見上げた裏面も覆う
+                if (open && !FaceHidden(f.b, Vector3.down, solids)) TileCeiling(f.b, f.b.min.y - 0.01f, kit, ceilT);
             }
 
             // 遊ぶ場所の中心(壁のどちら側が内側かを決める)
             Vector3 center = root.position;
-            float area = 0f;
+            float areaSum = 0f;
             Vector3 acc = Vector3.zero;
-            foreach (var f in floors)
+            foreach (var f in floors.Where(f => !f.isVirtual))
             {
                 float a = f.b.size.x * f.b.size.z;
                 acc += f.b.center * a;
-                area += a;
+                areaSum += a;
             }
-            if (area > 0f) center = acc / area;
+            if (areaSum > 0f) center = acc / areaSum;
 
+            // ---- 壁: 見える側面は石壁、宙に浮いた壁(出入口の上など)の下面は天井タイル、両端に柱
             var columnSpots = new HashSet<Vector3Int>();
             int torches = 0;
             foreach (var w in walls)
             {
-                SetMaterial(w.t, baseMat);
-                DressWall(w, kit, wallsT, columnSpots);
+                Hide(w.t);
+                foreach (var nrm in Sides)
+                    if (!FaceHidden(w.b, nrm, solids)) PanelFace(w.b, nrm, kit, wallsT);
+                if (!w.isVirtual && w.b.min.y > lowestTop + 0.05f)
+                {
+                    bool overWater = waters.Any(wa => OverlapXZ(w.b, wa, 0.3f) && wa.min.y < w.b.min.y);
+                    if (overWater)
+                    {
+                        // 水場の脇の壁は、水底まで土台の石壁を足す(水の中から壁の下が透けて見えないように)
+                        var fnd = Virtual(w.b.min.x, w.b.max.x, w.b.min.z, w.b.max.z, lowestTop, w.b.min.y, lowestTop);
+                        foreach (var nrm in Sides)
+                            if (!FaceHidden(fnd.b, nrm, solids)) PanelFace(fnd.b, nrm, kit, wallsT);
+                    }
+                    else if (!FaceHidden(w.b, Vector3.down, solids))
+                    {
+                        // 宙に浮いた壁(出入口の上など)の下面
+                        TileCeiling(w.b, w.b.min.y - 0.01f, kit, ceilT);
+                    }
+                }
+                if (w.isHeader) continue;
+                DressColumns(w, kit, wallsT, columnSpots);
                 DecorateWall(w, kit, propsT, center, floors, keepOut, stage.dark, rng, ref torches);
             }
 
-            // 天井: 元からある天井の箱は下面をタイルで覆い、無い所は壁の高さに天井を張る
+            // ---- 支柱(橋の下の柱など)は石の柱に置き換える
+            foreach (var p in posts)
+            {
+                Hide(p.t);
+                float foot = Mathf.Max(p.b.size.x, p.b.size.z) + 0.1f;
+                Fit(kit.column ?? kit.wall, wallsT, Quaternion.identity, new Bounds(p.b.center, new Vector3(foot, p.b.size.y, foot)));
+            }
+
+            // ---- 天井: 元からある天井の箱は下面をタイルで覆い、無い所は壁の高さに天井を張る
             foreach (var c in ceilings)
             {
-                SetMaterial(c.t, baseMat);
+                Hide(c.t);
                 TileCeiling(c.b, c.b.min.y - 0.01f, kit, ceilT);
             }
-            foreach (var (rect, h) in CeilingRects(floors, waters, walls))
+            foreach (var (rect, h) in ceilRects)
             {
                 if (ceilings.Any(c => OverlapXZ(c.b, rect, 0f))) continue;
                 TileCeiling(rect, h, kit, ceilT);
             }
+        }
+
+        static readonly Vector3[] Sides = { Vector3.forward, Vector3.back, Vector3.right, Vector3.left };
+
+        /// <summary>見た目だけの箱(当たり判定もシーン上の物も無い)。decoBaseY は松明などを付ける床の高さ。</summary>
+        static Box Virtual(float x0, float x1, float z0, float z1, float y0, float y1, float decoBaseY) => new Box
+        {
+            b = new Bounds(new Vector3((x0 + x1) / 2f, (y0 + y1) / 2f, (z0 + z1) / 2f), new Vector3(x1 - x0, y1 - y0, z1 - z0)),
+            isVirtual = true,
+            decoBaseY = decoBaseY,
+        };
+
+        /// <summary>箱そのものは見せない(当たり判定だけ残す)。見える面はすべてアセットで覆ってある。</summary>
+        static void Hide(Transform t)
+        {
+            if (t == null) return;
+            var r = t.GetComponent<MeshRenderer>();
+            if (r == null || !r.enabled) return;
+            Undo.RecordObject(r, "Dress Dungeon");
+            r.enabled = false;
+        }
+
+        /// <summary>面の中心から、面の外側へ out だけ出た点。</summary>
+        static Vector3 FacePoint(Bounds b, Vector3 nrm, float outward) =>
+            b.center + Vector3.Scale(b.extents, nrm) + nrm * outward;
+
+        /// <summary>面のすぐ外側が、ほかの床・壁・天井で埋まっていて見えないか(中心と4隅の5点で調べる)。</summary>
+        static bool FaceHidden(Bounds b, Vector3 nrm, List<Bounds> solids)
+        {
+            Vector3 c = FacePoint(b, nrm, 0.06f);
+            Vector3 u = Mathf.Abs(nrm.y) > 0.5f ? Vector3.right : Vector3.up;
+            Vector3 v = Vector3.Cross(nrm, u);
+            float eu = Mathf.Abs(Vector3.Dot(b.extents, u)) * 0.8f, ev = Mathf.Abs(Vector3.Dot(b.extents, v)) * 0.8f;
+            var pts = new[] { c, c + u * eu + v * ev, c + u * eu - v * ev, c - u * eu + v * ev, c - u * eu - v * ev };
+            foreach (var p in pts)
+                if (!solids.Any(s => s != b && s.Contains(p))) return false;
+            return true;
         }
 
         // ================================================================ 天井
@@ -341,14 +473,6 @@ namespace JikkoToiroEditor
                 }
         }
 
-        static void SetMaterial(Transform t, Material m)
-        {
-            var r = t.GetComponent<MeshRenderer>();
-            if (r == null || m == null) return;
-            Undo.RecordObject(r, "Dress Dungeon");
-            r.sharedMaterial = m;
-        }
-
         static void DressFloor(Box f, Kit kit, Transform parent, List<Bounds> keepOut, System.Random rng)
         {
             Bounds b = f.b;
@@ -377,21 +501,14 @@ namespace JikkoToiroEditor
                 }
         }
 
-        static void DressWall(Box w, Kit kit, Transform parent, HashSet<Vector3Int> columnSpots)
+        /// <summary>壁の両端に柱を立てる(壁の長さの内側に収める。出入口をふさがない)。</summary>
+        static void DressColumns(Box w, Kit kit, Transform parent, HashSet<Vector3Int> columnSpots)
         {
             Bounds b = w.b;
-            if (b.size.y < 0.3f) return;
             bool alongX = b.size.x >= b.size.z;
             float len = alongX ? b.size.x : b.size.z;
             float thick = alongX ? b.size.z : b.size.x;
             Vector3 axis = alongX ? Vector3.right : Vector3.forward;
-            Vector3 normal0 = alongX ? Vector3.forward : Vector3.right;
-
-            // 両面に石壁を貼る(表が外を向くように)
-            PanelFace(b, normal0, kit, parent);
-            PanelFace(b, -normal0, kit, parent);
-
-            // 壁の両端に柱(壁の長さの内側に収める。出入口をふさがない)
             if (kit.column != null && len >= 3f && b.size.y >= 2f)
             {
                 float foot = thick + 0.3f;
@@ -432,14 +549,6 @@ namespace JikkoToiroEditor
                 }
         }
 
-        /// <summary>高台(周りの床より高い床)の4つの側面を石壁で覆う。</summary>
-        static void DressRaisedSides(Box f, float lowestTop, Kit kit, Transform parent)
-        {
-            if (f.b.max.y < lowestTop + 0.5f) return;
-            foreach (var nrm in new[] { Vector3.forward, Vector3.back, Vector3.right, Vector3.left })
-                PanelFace(f.b, nrm, kit, parent);
-        }
-
         /// <summary>内側を向いた面に、松明・壁飾り・小物を置く。</summary>
         static void DecorateWall(Box w, Kit kit, Transform parent, Vector3 center, List<Box> floors, List<Bounds> keepOut,
             bool dark, System.Random rng, ref int torches)
@@ -453,7 +562,9 @@ namespace JikkoToiroEditor
             Vector3 toCenter = center - b.center;
             if (Vector3.Dot(toCenter, nrm) < 0f) nrm = -nrm;
             Vector3 face = b.center + nrm * (thick / 2f + PanelDepth - PanelEmbed);
-            float h = b.size.y;
+            // 松明などを付ける床の高さ(谷間を囲む見た目だけの壁では、谷底ではなく足場の高さ)
+            float baseY = w.isVirtual ? w.decoBaseY : b.min.y;
+            float h = b.max.y - baseY;
 
             // 松明と壁飾り(交互)。暗いステージ(光の謎解き)では明かりを置かない
             if (h >= 2.2f && len >= 3f)
@@ -465,7 +576,7 @@ namespace JikkoToiroEditor
                     bool useTorch = slot % 2 == 0 && !dark && kit.torch != null && torches < MaxTorchesPerStage;
                     if (useTorch)
                     {
-                        float y = b.min.y + Mathf.Min(2.2f, h - 0.5f);
+                        float y = baseY + Mathf.Min(2.2f, h - 0.5f);
                         var torch = Against(kit.torch, parent, nrm, new Vector3(p.x, y, p.z));
                         var light = new GameObject("TorchLight").AddComponent<Light>();
                         light.transform.SetParent(torch.transform, false);
@@ -479,7 +590,7 @@ namespace JikkoToiroEditor
                     }
                     else if (kit.wallDecor != null && h >= 3f)
                     {
-                        Against(kit.wallDecor, parent, nrm, new Vector3(p.x, b.min.y + h * 0.7f, p.z));
+                        Against(kit.wallDecor, parent, nrm, new Vector3(p.x, baseY + h * 0.7f, p.z));
                     }
                 }
             }
@@ -494,7 +605,7 @@ namespace JikkoToiroEditor
                     float off = (float)(rng.NextDouble() - 0.5) * 1.6f;
                     float inward = 0.5f + (float)rng.NextDouble() * 0.5f;
                     Vector3 p = face + axis * (-len / 2f + a + off) + nrm * inward;
-                    if (!TryFloorTop(p, floors, b.min.y, out float top)) continue;
+                    if (!TryFloorTop(p, floors, baseY, out float top)) continue;
                     var spot = new Vector3(p.x, top + 0.3f, p.z);
                     if (keepOut.Any(k => k.Contains(spot))) continue;
                     var prefab = kit.clutter[rng.Next(kit.clutter.Length)];
