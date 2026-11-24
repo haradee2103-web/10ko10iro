@@ -1,4 +1,4 @@
-# 10ko10iro　2D 原田深月
+# 10ko10iro　|  2D 原田深月
 
 十個十色(じっこといろ) β版プロトタイプ。企画内容は [JIKKO_TOIRO_DESIGN.md](JIKKO_TOIRO_DESIGN.md) を参照。
 
