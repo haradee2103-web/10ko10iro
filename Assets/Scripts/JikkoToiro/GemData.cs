@@ -49,6 +49,17 @@ namespace JikkoToiro
             }
         }
 
+        /// <summary>
+        /// 暗い帯の上の文字に使う、その宝石の色。色合いはそのままで、暗い色は読める明るさまで持ち上げる。
+        /// オニキス(ほぼ黒)は、光らせた時の紫みを使う。
+        /// </summary>
+        public static Color UiColorOf(Gem g)
+        {
+            Color c = g == Gem.Onyx ? new Color(0.45f, 0.30f, 0.62f) : ColorOf(g);
+            Color.RGBToHSV(c, out float hue, out float sat, out float val);
+            return Color.HSVToRGB(hue, sat, Mathf.Max(val, 0.88f));
+        }
+
         public static Color EmissionOf(Gem g)
         {
             Color c = ColorOf(g);

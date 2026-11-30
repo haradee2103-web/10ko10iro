@@ -25,6 +25,10 @@ namespace JikkoToiroEditor
         const float PanelEmbed = 0.1f;     // そのうち箱に埋める分(残りが手前に出る)
         const float TorchSpacing = 8f;
         const int MaxTorchesPerStage = 8;
+        // 床の石畳(4m 四方で1枚。継ぎ目は目地なので、90度ずつ回して並べても模様がつながる)
+        const string FloorMatPath = "Assets/Materials/Stage/DungeonFloor.mat";
+        const string FloorAlbedoPath = "Assets/Textures/Stage/DungeonFloor_Albedo.png";
+        const string FloorNormalPath = "Assets/Textures/Stage/DungeonFloor_Normal.png";
 
         // 床として覆う箱(高台・橋板・水底も含む)。色の付く仕掛け(Paintable)が付いた物は対象外
         const string BedPrefix = "WaterBed";
@@ -42,6 +46,8 @@ namespace JikkoToiroEditor
         class Kit
         {
             public GameObject ground, wall, column, torch, wallDecor, grate;
+            public Material floorMat; // 床の石畳。無ければ従来どおり Ground_01 を床にも使う
+            public Mesh quad;
             public float groundTile; // 床タイル1枚の元の幅(m)
             public GameObject[] clutter;
             public bool Valid => ground != null && wall != null;
@@ -111,6 +117,8 @@ namespace JikkoToiroEditor
             {
                 ground = ground,
                 groundTile = groundTile,
+                floorMat = LoadFloorMaterial(),
+                quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx"),
                 grate = P("Ground_03"),
                 wall = P("Wall_27"),
                 column = P("Column_01"),
@@ -489,7 +497,9 @@ namespace JikkoToiroEditor
                         new Vector3(b.min.x + (i + 0.5f) * cx, top + 0.01f, b.min.z + (j + 0.5f) * cz),
                         new Vector3(cx, 0f, cz));
                     // 向きを変えて並べ、同じ模様の繰り返しを目立たなくする
-                    Fit(kit.ground, parent, Quaternion.Euler(0f, ((i * 3 + j) % 4) * 90f, 0f), target, VAlign.Top);
+                    int turn = (i * 3 + j) % 4;
+                    if (kit.floorMat != null && kit.quad != null) FloorTile(target, turn, kit, parent);
+                    else Fit(kit.ground, parent, Quaternion.Euler(0f, turn * 90f, 0f), target, VAlign.Top);
 
                     // ところどころ床に鉄格子を埋め込む(仕掛けやスタート地点の近くは避ける)
                     if (kit.grate == null || rng.NextDouble() > GrateChance) continue;
@@ -499,6 +509,58 @@ namespace JikkoToiroEditor
                     Bounds gb = WorldBounds(g);
                     g.transform.position += new Vector3(p.x - gb.center.x, top + 0.02f - gb.max.y, p.z - gb.center.z);
                 }
+        }
+
+        /// <summary>床の石畳を1枚貼る(上向きの板。影は落とさず、受けるだけ)。</summary>
+        static void FloorTile(Bounds target, int turn, Kit kit, Transform parent)
+        {
+            var go = new GameObject("FloorTile");
+            go.transform.SetParent(parent, false);
+            go.transform.position = target.center;
+            // Quad は -Z 向きの板。X 軸で 90 度起こすと上向きになる。その後 Y 軸で 90 度単位に回す
+            go.transform.rotation = Quaternion.Euler(0f, turn * 90f, 0f) * Quaternion.Euler(90f, 0f, 0f);
+            bool swap = turn % 2 == 1;
+            go.transform.localScale = new Vector3(swap ? target.size.z : target.size.x, swap ? target.size.x : target.size.z, 1f);
+            go.AddComponent<MeshFilter>().sharedMesh = kit.quad;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = kit.floorMat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = true;
+        }
+
+        /// <summary>床の石畳マテリアルを用意する(無ければ作る)。テクスチャが無い時は null。</summary>
+        static Material LoadFloorMaterial()
+        {
+            var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(FloorAlbedoPath);
+            if (albedo == null) return null;
+            var ni = AssetImporter.GetAtPath(FloorNormalPath) as TextureImporter;
+            if (ni != null && ni.textureType != TextureImporterType.NormalMap)
+            {
+                ni.textureType = TextureImporterType.NormalMap;
+                ni.SaveAndReimport();
+            }
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(FloorNormalPath);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(FloorMatPath);
+            if (mat == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) return null;
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, FloorMatPath);
+            }
+            mat.SetTexture("_BaseMap", albedo);
+            mat.SetColor("_BaseColor", Color.white);
+            if (normal != null)
+            {
+                mat.SetTexture("_BumpMap", normal);
+                mat.SetFloat("_BumpScale", 1f);
+                mat.EnableKeyword("_NORMALMAP");
+            }
+            mat.SetFloat("_Metallic", 0f);
+            mat.SetFloat("_Smoothness", 0.18f);
+            EditorUtility.SetDirty(mat);
+            AssetDatabase.SaveAssetIfDirty(mat);
+            return mat;
         }
 
         /// <summary>壁の両端に柱を立てる(壁の長さの内側に収める。出入口をふさがない)。</summary>

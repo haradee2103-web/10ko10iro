@@ -44,6 +44,7 @@ namespace JikkoToiro
         GameObject ice;
         GameObject windVis;
         GemMarker marker;
+        PhantomFx phantomFx;
         Gem markerGem;
         Color baseEmission;
         float pulse; // 1→0。塗った/脱色した瞬間に白く光らせる
@@ -134,6 +135,13 @@ namespace JikkoToiro
         {
             Refresh(false);
             Tick();
+            // 幻影: 本体はうっすら透けたまま、濃さがゆっくり揺らぐ
+            if (Effective == Gem.Amethyst && mat != null)
+            {
+                Color pc = GemData.ColorOf(Gem.Amethyst);
+                pc.a = 0.14f + 0.1f * (0.5f + 0.5f * Mathf.Sin(Time.time * 2.3f + transform.position.x * 0.7f));
+                Mat.SetColor(mat, pc);
+            }
             if (pulse > 0f && mat != null)
             {
                 pulse = Mathf.Max(0f, pulse - Time.unscaledDeltaTime / 0.35f);
@@ -161,7 +169,7 @@ namespace JikkoToiro
                 Color c = GemData.ColorOf(e);
                 bool phantom = e == Gem.Amethyst;
                 Mat.SetTransparent(mat, phantom);
-                if (phantom) c.a = 0.35f;
+                if (phantom) c.a = 0.2f;
                 Mat.SetColor(mat, c);
                 Color em = GemData.EmissionOf(e);
                 if (gem == Gem.Opal) em += new Color(0.15f, 0.15f, 0.2f); // オパールは常にうっすら光る
@@ -171,8 +179,17 @@ namespace JikkoToiro
                     mat.SetFloat("_Smoothness", e == Gem.None ? 0.15f : 0.75f);
             }
 
-            // 幻影: すり抜け
+            // 幻影: すり抜け。光る殻と立ちのぼる粒で「すり抜けられそう」に見せる
             bool trig = e == Gem.Amethyst;
+            if (trig)
+            {
+                if (phantomFx == null && isActiveAndEnabled) phantomFx = PhantomFx.Create(transform);
+            }
+            else if (phantomFx != null)
+            {
+                Destroy(phantomFx.gameObject);
+                phantomFx = null;
+            }
             for (int i = 0; i < cols.Length; i++)
                 cols[i].isTrigger = trig || colWasTrigger[i];
 

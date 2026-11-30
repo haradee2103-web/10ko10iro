@@ -293,7 +293,7 @@ namespace JikkoToiro
             mid.normal.textColor = Color.white;
             small = new GUIStyle(GUI.skin.label) { fontSize = 17, wordWrap = true };
             small.normal.textColor = Color.white;
-            center = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontSize = 20 };
+            center = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontSize = 20, richText = true };
             box = new GUIStyle(GUI.skin.box);
             box.normal.background = Tex(new Color(0f, 0f, 0f, 0.55f));
         }
@@ -330,29 +330,18 @@ namespace JikkoToiro
                 case State.Clear:
                 {
                     DrawHud(w, h);
-                    // 帯が開き → 文字がはずんで出る → 説明がふわっと出る
                     float t = Time.unscaledTime - clearTime;
-                    float band = Juice.OutCubic(t / 0.25f);
-                    float bh = h * 0.35f * band;
-                    GUI.Box(new Rect(0, h * 0.475f - bh / 2f, w, bh), GUIContent.none, box);
-                    DrawPopLabel(new Rect(0, h * 0.33f, w, 90), "STAGE CLEAR!", big, Juice.OutBack((t - 0.05f) / 0.35f), GemData.ColorOf(Current.paintGem));
-                    var prev = GUI.color;
-                    GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((t - 0.4f) / 0.3f));
-                    GUI.Label(new Rect(0, h * 0.47f, w, 40), $"{GemData.NameOf(Current.paintGem)} のステージをクリアした！", center);
-                    GUI.Label(new Rect(0, h * 0.53f, w, 40), "Enter / Space で次のステージへ", center);
-                    GUI.color = prev;
+                    Gem g = Current.paintGem;
+                    Color c = ClearColor(g, t);
+                    DrawClearBanner(w, h, t, "STAGE CLEAR!", c,
+                        $"<color=#{ColorUtility.ToHtmlStringRGB(c)}>{GemData.NameOf(g)}</color> のステージをクリアした！",
+                        "Enter / Space で次のステージへ");
                     break;
                 }
                 case State.AllClear:
                 {
                     float t = Time.unscaledTime - clearTime;
-                    GUI.Box(new Rect(0, 0, w, h), GUIContent.none, box);
-                    DrawPopLabel(new Rect(0, h * 0.3f, w, 90), "全ステージクリア！", big, Juice.OutBack((t - 0.05f) / 0.45f), Color.white);
-                    var prev = GUI.color;
-                    GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((t - 0.5f) / 0.4f));
-                    GUI.Label(new Rect(0, h * 0.45f, w, 40), "十個十色 β版を遊んでくれてありがとう！", center);
-                    GUI.Label(new Rect(0, h * 0.52f, w, 40), "Enter / Space でタイトルへ", center);
-                    GUI.color = prev;
+                    DrawClearBanner(w, h, t, "全ステージクリア！", LogoColor(0, t), "十個十色 β版を遊んでくれてありがとう！", "Enter / Space でタイトルへ");
                     break;
                 }
             }
@@ -533,16 +522,56 @@ namespace JikkoToiro
             GUI.color = prev;
         }
 
-        /// <summary>scale(0→1、OutBack で少し行き過ぎる)で拡大しながら、影付きで文字を出す。</summary>
+        /// <summary>クリア表示の文字色。そのステージの宝石の色(オパールは虹のように色がめぐる)。</summary>
+        static Color ClearColor(Gem g, float t) => g == Gem.Opal ? LogoColor(0, t) : GemData.UiColorOf(g);
+
+        /// <summary>
+        /// クリア表示(全ステージ共通)。帯が開く → 宝石の色の見出しがはずんで出る → 説明がふわっと出る。
+        /// 帯の上下には、その宝石の色の線を引く。
+        /// </summary>
+        void DrawClearBanner(float w, float h, float t, string title, Color accent, string line1, string line2)
+        {
+            float bandH = h * 0.36f, cy = h * 0.475f;
+            float open = Juice.OutCubic(t / 0.25f);
+            float cur = Mathf.Max(6f, bandH * open);
+            float top = cy - cur / 2f;
+            var prev = GUI.color;
+            float a = Mathf.Clamp01(t / 0.12f);
+            GUI.color = new Color(1f, 1f, 1f, a);
+            GUI.Box(new Rect(0, top, w, cur), GUIContent.none, box);
+            // 色がめぐる時も毎フレーム画像を作らないよう、白い線を GUI.color で染める
+            GUI.color = new Color(accent.r, accent.g, accent.b, a);
+            Swatch(new Rect(0, top, w, 4), Color.white);
+            Swatch(new Rect(0, top + cur - 4, w, 4), Color.white);
+            GUI.color = prev;
+
+            // 見出しは帯が開いてから出す(壁の上に文字だけが浮かないように)
+            float bandTop = cy - bandH / 2f;
+            if (t > 0.18f)
+                DrawPopLabel(new Rect(0, bandTop + bandH * 0.08f, w, 90), title, big, Juice.OutBack((t - 0.18f) / 0.35f), accent);
+
+            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((t - 0.45f) / 0.3f));
+            GUI.Label(new Rect(0, bandTop + bandH * 0.52f, w, 40), line1, center);
+            GUI.Label(new Rect(0, bandTop + bandH * 0.70f, w, 40), line2, center);
+            GUI.color = prev;
+        }
+
+        /// <summary>scale(0→1、OutBack で少し行き過ぎる)で拡大しながら、縁取りと影付きで文字を出す。</summary>
         static void DrawPopLabel(Rect r, string text, GUIStyle style, float scale, Color tint)
         {
             if (scale <= 0.001f) return;
             var m = GUI.matrix;
             GUIUtility.ScaleAroundPivot(new Vector2(scale, scale), r.center);
             var prevColor = style.normal.textColor;
+            // 影
             style.normal.textColor = new Color(0f, 0f, 0f, 0.6f);
             GUI.Label(new Rect(r.x + 3, r.y + 4, r.width, r.height), text, style);
-            style.normal.textColor = Color.Lerp(tint, Color.white, 0.35f);
+            // 縁取り(どの宝石の色でも背景から浮くように)
+            style.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
+            for (int dx = -2; dx <= 2; dx += 2)
+                for (int dy = -2; dy <= 2; dy += 2)
+                    if (dx != 0 || dy != 0) GUI.Label(new Rect(r.x + dx, r.y + dy, r.width, r.height), text, style);
+            style.normal.textColor = new Color(tint.r, tint.g, tint.b, 1f);
             GUI.Label(r, text, style);
             style.normal.textColor = prevColor;
             GUI.matrix = m;
