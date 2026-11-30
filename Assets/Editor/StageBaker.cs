@@ -64,23 +64,7 @@ namespace JikkoToiroEditor
             Stages.GemSpawner = SpawnGemPrefab;
             try
             {
-                for (int i = 0; i < Stages.Count; i++)
-                {
-                    var root = new GameObject($"Stage{i + 1:00}_{Stages.Order[i]}").transform;
-                    root.SetParent(stagesRoot, false);
-                    var def = Stages.Build(i, root);     // 原点で組み立ててから…
-                    root.localPosition = new Vector3(i * Spacing, 0f, 0f); // …横に並べる
-                    var info = root.gameObject.AddComponent<StageInfo>();
-                    info.index = i;
-                    info.CopyFrom(def);
-                    infos.Add(info);
-
-                    foreach (var p in root.GetComponentsInChildren<Paintable>(true))
-                    {
-                        var r = p.GetComponent<Renderer>();
-                        if (r != null) r.sharedMaterial = PaintMaterial(p.gem);
-                    }
-                }
+                for (int i = 0; i < Stages.Count; i++) infos.Add(BuildOne(i, stagesRoot));
             }
             finally
             {
@@ -125,6 +109,83 @@ namespace JikkoToiroEditor
             Debug.Log($"[十個十色] {Stages.Count} ステージを {ScenePath} に配置しました。シーン上で自由に編集できます。");
         }
 
+        static string StageName(int i) => $"Stage{i + 1:00}_{Stages.GemAt(i)}{Stages.NumberAt(i)}";
+
+        /// <summary>1ステージを原点で組み立ててから、決まった位置に並べる。</summary>
+        static StageInfo BuildOne(int i, Transform stagesRoot)
+        {
+            var root = new GameObject(StageName(i)).transform;
+            root.SetParent(stagesRoot, false);
+            var def = Stages.Build(i, root);
+            root.localPosition = Stages.PlacementOf(i);
+            var info = root.gameObject.AddComponent<StageInfo>();
+            info.index = i;
+            info.CopyFrom(def);
+            foreach (var p in root.GetComponentsInChildren<Paintable>(true))
+            {
+                var r = p.GetComponent<Renderer>();
+                if (r != null) r.sharedMaterial = PaintMaterial(p.gem);
+            }
+            return info;
+        }
+
+        /// <summary>
+        /// 追加ステージ(各色 4〜7)だけを作り直す。β版の10ステージ(手で編集した分を含む)はそのまま残す。
+        /// 作ったステージはダンジョン風に飾ってから保存する。
+        /// </summary>
+        [MenuItem("十個十色/追加ステージをシーンに配置 (各色 4〜7)")]
+        public static void BakeExtraMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            BakeExtra(confirm: true);
+        }
+
+        public static void BakeExtraBatch() => BakeExtra(confirm: false);
+
+        static void BakeExtra(bool confirm)
+        {
+            if (!File.Exists(ScenePath)) { Bake(confirmOverwrite: false); return; }
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var stagesGo = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "Stages");
+            if (stagesGo == null) { Bake(confirmOverwrite: false); return; }
+            var stagesRoot = stagesGo.transform;
+
+            var old = stagesRoot.GetComponentsInChildren<StageInfo>(true).Where(s => s.index >= Stages.BaseCount).ToArray();
+            if (confirm && old.Length > 0 && !EditorUtility.DisplayDialog("十個十色",
+                    $"追加ステージ {old.Length} 個を作り直します(β版の10ステージはそのまま)。\nよろしいですか？", "作り直す", "やめる"))
+                return;
+            foreach (var s in old) Object.DestroyImmediate(s.gameObject);
+
+            EnsureFolder(Paintable.PaletteDir);
+            var palette = new Palette();
+            BuildPaintMaterials(palette);
+            var built = new List<StageInfo>();
+            Stages.MaterialProvider = palette.For;
+            Stages.GemSpawner = SpawnGemPrefab;
+            try
+            {
+                for (int i = Stages.BaseCount; i < Stages.Count; i++) built.Add(BuildOne(i, stagesRoot));
+            }
+            finally
+            {
+                Stages.MaterialProvider = null;
+                Stages.GemSpawner = null;
+            }
+
+            DungeonDresser.DressStages(built);
+
+            var gm = Object.FindFirstObjectByType<GameManager>(FindObjectsInactive.Include);
+            if (gm != null)
+            {
+                gm.stages = stagesRoot.GetComponentsInChildren<StageInfo>(true).OrderBy(s => s.index).ToArray();
+                EditorUtility.SetDirty(gm);
+            }
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log($"[十個十色] 追加ステージ {built.Count} 個を配置して飾り、{ScenePath} を保存しました。");
+        }
+
         // ---------------------------------------------------------------- 宝石モデル(プレハブのリンクを保って配置)
         static GameObject SpawnGemPrefab(Gem g, Transform parent, float size, float tilt)
         {
@@ -143,6 +204,8 @@ namespace JikkoToiroEditor
             { Stages.WaterCol, "Water" }, { Stages.WaterBedCol, "WaterBed" }, { Stages.PlateCol, "PressurePlate" },
             { Stages.GeneratorCol, "Generator" }, { Stages.ReceiverCol, "Receiver" }, { Stages.SensorCol, "LaserSensor" },
             { Stages.EmitterCol, "LaserEmitter" }, { Stages.GoalBaseCol, "GoalBase" }, { GemData.Colorless, "Paint_None" },
+            { Stages.CrackCol, "CrackedFloor" }, { Stages.MetalCol, "Metal" }, { Stages.IceFloorCol, "IceFloor" },
+            { Stages.GrateCol, "Grate" }, { Stages.MarkCol, "Mark" },
         };
 
         class Palette

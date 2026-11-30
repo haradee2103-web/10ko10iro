@@ -18,9 +18,16 @@ namespace JikkoToiro
         public Vector3 spawn = new Vector3(0f, 0.05f, 1f);
         public float spawnYaw;
 
+        [Tooltip("その色の中での番号(β版の10ステージは 1、追加ステージは 4〜7)")]
+        public int number = 1;
+
         [Header("ルール")]
         public bool dark;
         public bool allowBleach = true;
+        [Tooltip("同時に塗れる数(0 = 制限なし)")]
+        public int paintLimit;
+        [Tooltip("Q キーで持ち替えられる2つめの色(None = なし)")]
+        public Gem extraGem = Gem.None;
 
         public StageDef ToDef() => new StageDef
         {
@@ -31,6 +38,9 @@ namespace JikkoToiro
             spawnYaw = spawnYaw,
             dark = dark,
             allowBleach = allowBleach,
+            number = number,
+            paintLimit = paintLimit,
+            extraGem = extraGem,
         };
 
         public void CopyFrom(StageDef d)
@@ -42,6 +52,9 @@ namespace JikkoToiro
             spawnYaw = d.spawnYaw;
             dark = d.dark;
             allowBleach = d.allowBleach;
+            number = d.number;
+            paintLimit = d.paintLimit;
+            extraGem = d.extraGem;
         }
 
         void OnDrawGizmos()

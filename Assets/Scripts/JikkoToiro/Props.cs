@@ -41,6 +41,20 @@ namespace JikkoToiro
                 nodes.Add(p);
                 nodeBounds.Add(p.Bounds);
             }
+            // トパーズが沈んでいる水は、水全体が電気を通す
+            foreach (var w in WaterVolume.All)
+            {
+                if (!w.conductive) continue;
+                var wc = w.GetComponent<Collider>();
+                if (wc == null) continue;
+                Bounds wb = wc.bounds;
+                bool charged = false;
+                foreach (var p in Paintable.All)
+                    if (p.Effective == Gem.Topaz && wb.Intersects(p.Bounds)) { charged = true; break; }
+                if (!charged) continue;
+                nodes.Add(w);
+                nodeBounds.Add(wb);
+            }
 
             var visited = new bool[nodes.Count];
             foreach (int i in queue) visited[i] = true;
@@ -55,6 +69,7 @@ namespace JikkoToiro
                     visited[j] = true;
                     if (nodes[j] is PowerReceiver rec) rec.IsActive = true;
                     else if (nodes[j] is Paintable pp) { pp.Powered = true; queue.Enqueue(j); }
+                    else if (nodes[j] is WaterVolume) queue.Enqueue(j);
                 }
             }
         }

@@ -42,6 +42,13 @@ namespace JikkoToiro
                     o = hit.point + d * 0.01f;
                     continue;
                 }
+                if (p != null && p.laserPass)
+                {
+                    // 光っていない鏡板は、ただのガラス板。レーザーは素通りする
+                    pts.RemoveAt(pts.Count - 1);
+                    o = hit.point + d * 0.02f;
+                    continue;
+                }
                 break;
             }
             lr.positionCount = pts.Count;

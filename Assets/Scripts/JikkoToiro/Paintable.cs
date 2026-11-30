@@ -21,8 +21,22 @@ namespace JikkoToiro
         public float onyxRadius = 11f;
         public float onyxAccel = 14f;
         public float pearlRadius = 9f;
+        [Tooltip("オニキス: 上下にも引き寄せる(箱を空中に引き上げる)")]
+        public bool onyx3D;
+
+        [Header("追加ステージ用")]
+        [Tooltip("サファイアで凍らせても止まらず、押すと氷のように滑る(IceSlider と組み合わせる)")]
+        public bool slideWhenFrozen;
+        [Tooltip("ダイヤでない時はレーザーが素通りする鏡板")]
+        public bool laserPass;
+        [Tooltip("幻影を脱色した後も、その場に止まったまま実体に戻る(空中の足場になる)")]
+        public bool holdAfterPhantom;
+        [Tooltip("エメラルド: 風の柱のてっぺんでプレイヤーをぴたりと浮かせて止める")]
+        public bool hover;
 
         public Gem Effective { get; private set; } = Gem.None;
+        /// <summary>空中で止まったまま実体に戻った(holdAfterPhantom)。</summary>
+        public bool Held { get; private set; }
         public bool Powered { get; set; }
 
         static readonly List<Paintable> all = new List<Paintable>();
@@ -32,6 +46,8 @@ namespace JikkoToiro
         Material mat;
         Collider[] cols;
         bool[] colWasTrigger;
+        PhysicsMaterial[] colBaseMat;
+        GameObject ring;
         Rigidbody rb;
         float baseMass;
         bool baseKinematic;
@@ -57,7 +73,12 @@ namespace JikkoToiro
             if (rend != null) mat = rend.material;
             cols = GetComponents<Collider>();
             colWasTrigger = new bool[cols.Length];
-            for (int i = 0; i < cols.Length; i++) colWasTrigger[i] = cols[i].isTrigger;
+            colBaseMat = new PhysicsMaterial[cols.Length];
+            for (int i = 0; i < cols.Length; i++)
+            {
+                colWasTrigger[i] = cols[i].isTrigger;
+                colBaseMat[i] = cols[i].sharedMaterial;
+            }
             rb = GetComponent<Rigidbody>();
             if (rb != null)
             {
@@ -87,6 +108,7 @@ namespace JikkoToiro
             all.Remove(this);
             if (ice != null) Destroy(ice);
             if (windVis != null) Destroy(windVis);
+            if (ring != null) Destroy(ring);
             if (marker != null) Destroy(marker.gameObject);
             marker = null;
         }
@@ -128,6 +150,18 @@ namespace JikkoToiro
         public float OpalPhaseRemaining =>
             GemData.OpalPhaseSeconds - Mathf.Repeat(Time.time - opalStart, GemData.OpalPhaseSeconds);
 
+        /// <summary>壁に埋まった等で、この場に固定する(以後、色が変わっても動かない)。</summary>
+        public void Pin()
+        {
+            Init();
+            baseKinematic = true;
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.isKinematic = true;
+            }
+        }
+
         /// <summary>塗った・脱色した瞬間に、物全体を一瞬白く光らせる(手応え用)。</summary>
         public void Pulse() => pulse = 1f;
 
@@ -154,6 +188,8 @@ namespace JikkoToiro
             Effective = gem == Gem.Opal ? OpalPhase : gem;
             if (force || !applied || Effective != appliedGem)
             {
+                bool wasPhantom = applied && appliedGem == Gem.Amethyst;
+                if (wasPhantom && Effective != Gem.Amethyst) Solidified();
                 Apply(Effective);
                 applied = true;
                 appliedGem = Effective;
@@ -191,13 +227,17 @@ namespace JikkoToiro
                 phantomFx = null;
             }
             for (int i = 0; i < cols.Length; i++)
+            {
                 cols[i].isTrigger = trig || colWasTrigger[i];
+                // 重化: 坂でも滑り落ちないくらい、どっしり止まる
+                cols[i].sharedMaterial = e == Gem.Garnet ? PhysMats.Grip : colBaseMat[i];
+            }
 
             // 重化・凍結・幻影: 剛体の状態
             if (rb != null)
             {
                 rb.mass = e == Gem.Garnet ? 500f : baseMass;
-                bool kin = baseKinematic || e == Gem.Sapphire || e == Gem.Amethyst;
+                bool kin = baseKinematic || Held || (e == Gem.Sapphire && !slideWhenFrozen) || e == Gem.Amethyst;
                 if (rb.isKinematic != kin)
                 {
                     if (!kin) rb.isKinematic = false;
@@ -222,8 +262,8 @@ namespace JikkoToiro
                 }
                 glow.enabled = true;
                 glow.color = e == Gem.Ruby ? new Color(1f, 0.45f, 0.2f) : GemData.ColorOf(e);
-                glow.range = e == Gem.Diamond ? 12f : 4f;
-                glow.intensity = e == Gem.Diamond ? 8f : 2f;
+                glow.range = e == Gem.Diamond ? 12f : e == Gem.Ruby ? 5.5f : 4f;
+                glow.intensity = e == Gem.Diamond ? 8f : e == Gem.Ruby ? 2.5f : 2f;
             }
             else if (glow != null) glow.enabled = false;
 
@@ -235,6 +275,10 @@ namespace JikkoToiro
             if (e == Gem.Emerald) SpawnWindVisual();
             else if (windVis != null) { Destroy(windVis); windVis = null; }
 
+            // 引力・浄化: 届く範囲を床に薄く描く
+            if (e == Gem.Onyx || e == Gem.Pearl) SpawnRing(e);
+            else if (ring != null) { Destroy(ring); ring = null; }
+
             // 付いている色の宝石を頭上に浮かべる
             if (marker == null || markerGem != e)
             {
@@ -243,6 +287,56 @@ namespace JikkoToiro
                 markerGem = e;
                 if (e != Gem.None && isActiveAndEnabled) marker = GemMarker.Create(this, e);
             }
+        }
+
+        /// <summary>
+        /// 幻影から実体に戻った瞬間。中に入り込んでいた箱はそのまま埋まって固定され、
+        /// プレイヤーが中にいたらやり直しになる。
+        /// </summary>
+        void Solidified()
+        {
+            if (holdAfterPhantom && rb != null) Held = true;
+            if (rend == null) return;
+            Physics.SyncTransforms();
+            Bounds b = rend.bounds;
+            foreach (var h in Physics.OverlapBox(b.center, b.extents * 0.92f, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.transform == transform) continue;
+                if (h.GetComponent<PlayerController>() != null)
+                {
+                    if (GameManager.Instance != null) GameManager.Instance.Respawn("壁に埋まってしまった…");
+                    continue;
+                }
+                var r = h.attachedRigidbody;
+                if (r == null || r.isKinematic || r == rb) continue;
+                var p = r.GetComponent<Paintable>();
+                if (p != null) p.Pin(); else r.isKinematic = true;
+                Fx.Flash(r.position, GemData.ColorOf(Gem.Amethyst), 1.5f);
+            }
+        }
+
+        void SpawnRing(Gem e)
+        {
+            if (ring != null) Destroy(ring);
+            float radius = e == Gem.Onyx ? onyxRadius : pearlRadius;
+            Bounds bb = Bounds;
+            Vector3 c = bb.center;
+            float floorY = bb.min.y;
+            if (Physics.Raycast(new Vector3(c.x, bb.min.y - 0.02f, c.z), Vector3.down, out var hit, 30f, ~0, QueryTriggerInteraction.Ignore))
+                floorY = hit.point.y;
+            float dy = c.y - floorY;
+            // オニキス(水平だけ)は半径そのまま。上下にも届く物は、床の高さでの届く広さ
+            float r = e == Gem.Onyx && !onyx3D ? radius : Mathf.Sqrt(Mathf.Max(0.25f, radius * radius - dy * dy));
+            ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            ring.name = e == Gem.Onyx ? "Range(引力)" : "Range(浄化)";
+            DestroyImmediate(ring.GetComponent<Collider>());
+            ring.transform.SetParent(transform.parent, true);
+            ring.transform.position = new Vector3(c.x, floorY + 0.03f, c.z);
+            ring.transform.localScale = new Vector3(r * 2f, 0.005f, r * 2f);
+            Color col = e == Gem.Onyx ? new Color(0.55f, 0.3f, 0.8f, 0.13f) : new Color(1f, 0.95f, 0.9f, 0.12f);
+            var rr = ring.GetComponent<Renderer>();
+            rr.sharedMaterial = Mat.MakeUnlit(col, true);
+            rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         void SpawnIce()
@@ -257,8 +351,19 @@ namespace JikkoToiro
                 ice = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 ice.name = "Ice(凍結)";
                 ice.transform.SetParent(transform.parent, true);
-                ice.transform.position = new Vector3(transform.position.x, w.iceTopY - 0.2f, transform.position.z);
-                ice.transform.localScale = new Vector3(3.4f, 0.4f, 3.4f);
+                if (w.freezeWhole)
+                {
+                    // 水路まるごと凍らせる(上を箱が滑る)
+                    Bounds wb = h.bounds;
+                    ice.transform.position = new Vector3(wb.center.x, w.iceTopY - 0.2f, wb.center.z);
+                    ice.transform.localScale = new Vector3(wb.size.x, 0.4f, wb.size.z);
+                    ice.AddComponent<IceSurface>();
+                }
+                else
+                {
+                    ice.transform.position = new Vector3(transform.position.x, w.iceTopY - 0.2f, transform.position.z);
+                    ice.transform.localScale = new Vector3(3.4f, 0.4f, 3.4f);
+                }
                 var m = Mat.MakeTransparent(new Color(0.75f, 0.92f, 1f, 0.8f), 0.95f);
                 ice.GetComponent<Renderer>().sharedMaterial = m;
                 ice.AddComponent<Meltable>();
@@ -331,7 +436,10 @@ namespace JikkoToiro
 
             var player = PlayerController.Instance;
             if (player != null && InWind(player.transform.position + Vector3.up * 0.9f, baseC, half))
-                player.AddWind(up * windAccel);
+            {
+                if (hover && up.y > 0.9f) player.Hover(baseC.y + windLength - 0.9f);
+                else player.AddWind(up * windAccel);
+            }
 
             // 軽い物を浮かせる・押し流す
             Vector3 center = baseC + up * windLength * 0.5f;
@@ -355,7 +463,7 @@ namespace JikkoToiro
                 var p = r.GetComponent<Paintable>();
                 if (p != null && p.Effective == Gem.Garnet) continue; // 重すぎて動かない
                 Vector3 d = c - r.position;
-                d.y = 0f;
+                if (!onyx3D) d.y = 0f;
                 if (d.magnitude < 0.2f) continue;
                 r.AddForce(d.normalized * onyxAccel, ForceMode.Acceleration);
             }

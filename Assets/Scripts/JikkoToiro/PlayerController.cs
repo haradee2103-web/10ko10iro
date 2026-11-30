@@ -111,12 +111,23 @@ namespace JikkoToiro
             vy = 0f;
             extVel = Vector3.zero;
             windAccum = Vector3.zero;
+            hoverFrame = -10;
             wasGrounded = true;
             lastVy = 0f;
         }
 
         /// <summary>エメラルドの風から呼ばれる(加速度)。</summary>
         public void AddWind(Vector3 accel) => windAccum += accel;
+
+        float hoverY;
+        int hoverFrame = -10;
+
+        /// <summary>風の柱のてっぺん(足の高さ targetY)でぴたりと浮かせる(Paintable.hover)。</summary>
+        public void Hover(float targetY)
+        {
+            hoverY = hoverFrame == Time.frameCount ? Mathf.Max(hoverY, targetY) : targetY;
+            hoverFrame = Time.frameCount;
+        }
 
         void Update()
         {
@@ -157,6 +168,9 @@ namespace JikkoToiro
             }
             vy += accelY * dt;
             if (windAccum.y > 0f) vy = Mathf.Min(vy, 8f);
+            // 浮かせる風: 決まった高さへなめらかに寄せて止める(上下に揺れない)
+            if (Time.frameCount - hoverFrame <= 1)
+                vy = Mathf.Clamp((hoverY - transform.position.y) * 5f, -5f, 7f);
 
             Vector3 windH = new Vector3(windAccum.x, 0f, windAccum.z);
             if (windH.sqrMagnitude > 0.01f)
@@ -206,7 +220,8 @@ namespace JikkoToiro
             var hits = Physics.OverlapCapsule(transform.position + Vector3.up * 0.4f, transform.position + Vector3.up * 1.4f, 0.3f, ~0, QueryTriggerInteraction.Collide);
             foreach (var h in hits)
             {
-                if (h.GetComponent<KillZone>() != null) { GameManager.Instance.Respawn("水に落ちてしまった…"); return; }
+                var kz = h.GetComponent<KillZone>();
+                if (kz != null) { GameManager.Instance.Respawn(kz.message); return; }
                 if (h.GetComponent<Goal>() != null) { GameManager.Instance.OnGoal(); return; }
             }
         }
@@ -219,6 +234,9 @@ namespace JikkoToiro
             if (hit.moveDirection.y < -0.3f) return;
             var p = r.GetComponent<Paintable>();
             if (p != null && p.Effective == Gem.Garnet) return;
+            if (r.GetComponent<Unpushable>() != null) return;
+            var slider = r.GetComponent<IceSlider>();
+            if (slider != null && slider.Push(hit.moveDirection)) return;
             Vector3 push = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z).normalized * 3f;
             r.linearVelocity = new Vector3(push.x, r.linearVelocity.y, push.z);
         }
@@ -234,6 +252,7 @@ namespace JikkoToiro
             foreach (var h in hits)
             {
                 if (h.collider.transform == transform || h.collider.transform.IsChildOf(transform)) continue;
+                if (h.collider.GetComponent<BeamThrough>() != null) continue; // ガラス越しに塗れる
                 var p = h.collider.GetComponent<Paintable>();
                 if (h.collider.isTrigger && p == null) continue; // 水面・ゴール判定などは素通り
                 result = h;
@@ -260,8 +279,7 @@ namespace JikkoToiro
 
         void Fire(bool paint)
         {
-            var gm = GameManager.Instance;
-            if (!paint && !gm.Current.allowBleach)
+            var gm = GameManager.Instance;            if (!paint && !gm.Current.allowBleach)
             {
                 gm.Toast("このステージでは脱色ビームが使えない！");
                 Juice.Deny();
@@ -271,7 +289,8 @@ namespace JikkoToiro
             Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             bool any = Trace(out var hit, out var target);
             Vector3 end = any ? hit.point : ray.origin + ray.direction * beamRange;
-            Color col = paint ? GemData.ColorOf(gm.Current.paintGem) : new Color(0.95f, 0.95f, 0.95f);
+            Gem paintGem = gm.PaintGem;
+            Color col = paint ? GemData.ColorOf(paintGem) : new Color(0.95f, 0.95f, 0.95f);
             ShowBeam(end, col);
             Juice.Fire(paint);
 
@@ -280,11 +299,18 @@ namespace JikkoToiro
             {
                 if (!target.canPaint) { gm.Toast("これには塗れない"); Juice.Deny(); }
                 else if (target.gem != Gem.None) { gm.Toast("もう色が付いている。先に右クリックで脱色しよう"); Juice.Deny(); }
+                else if (gm.Current.paintLimit > 0 && CountPainted(paintGem) >= gm.Current.paintLimit)
+                {
+                    gm.Toast(gm.Current.paintLimit == 1
+                        ? $"{GemData.NameOf(paintGem)}を塗れるのは1つだけ。先に塗った物を脱色しよう"
+                        : $"{GemData.NameOf(paintGem)}を塗れるのは{gm.Current.paintLimit}つまで。どれかを脱色しよう");
+                    Juice.Deny();
+                }
                 else
                 {
-                    target.SetGem(gm.Current.paintGem);
+                    target.SetGem(paintGem);
                     target.Pulse();
-                    Juice.PaintHit(hit.point, hit.normal, gm.Current.paintGem);
+                    Juice.PaintHit(hit.point, hit.normal, paintGem);
                 }
             }
             else
@@ -296,6 +322,13 @@ namespace JikkoToiro
                 target.Pulse();
                 Juice.BleachHit(hit.point, hit.normal, removed);
             }
+        }
+
+        static int CountPainted(Gem g)
+        {
+            int n = 0;
+            foreach (var p in Paintable.All) if (p.gem == g) n++;
+            return n;
         }
 
         void ShowBeam(Vector3 end, Color c)

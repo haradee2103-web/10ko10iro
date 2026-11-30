@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace JikkoToiro
@@ -8,6 +6,11 @@ namespace JikkoToiro
     public class Mover : MonoBehaviour
     {
         public Vector3 a, b;
+        public float speed = 3f;
+        [Tooltip("色の状態を見る物(空なら同じ物の Paintable)")]
+        public Paintable paint;
+        float t;
+        Paintable p;
 
         void OnDrawGizmosSelected()
         {
@@ -18,11 +21,15 @@ namespace JikkoToiro
             Gizmos.DrawWireCube(p0, transform.lossyScale);
             Gizmos.DrawWireCube(p1, transform.lossyScale);
         }
-        public float speed = 3f;
-        float t;
-        Paintable p;
 
-        void Start() => p = GetComponent<Paintable>();
+        void Start()
+        {
+            p = paint != null ? paint : GetComponent<Paintable>();
+            // 置いた位置から動き始める(止まった状態で置いた床が、溶けた瞬間に端へ飛ばないように)
+            Vector3 ab = b - a;
+            if (ab.sqrMagnitude > 0.0001f)
+                t = Mathf.Clamp01(Vector3.Dot(transform.localPosition - a, ab) / ab.sqrMagnitude);
+        }
 
         void Update()
         {

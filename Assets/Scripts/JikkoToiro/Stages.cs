@@ -11,6 +11,12 @@ namespace JikkoToiro
         public float spawnYaw;
         public bool dark;
         public bool allowBleach = true;
+        /// <summary>その色の中での番号(β版の10ステージは 1、追加ステージは 4〜7)。</summary>
+        public int number = 1;
+        /// <summary>同時に塗れる数(0 = 制限なし)。</summary>
+        public int paintLimit;
+        /// <summary>Q キーで持ち替えられる2つめの色(None = なし)。</summary>
+        public Gem extraGem = Gem.None;
     }
 
     /// <summary>
@@ -19,7 +25,7 @@ namespace JikkoToiro
     /// (書き出した後はシーン上で自由に編集してよい)。シーンにステージが無い時だけ、実行時にこれで組み立てる。
     /// 並び順はオパール(総まとめ)を最後に置く以外は仮。
     /// </summary>
-    public static class Stages
+    public static partial class Stages
     {
         /// <summary>エディタでシーンに書き出す時に差し替える: 色→マテリアル(アセット)。</summary>
         public static System.Func<Color, Material> MaterialProvider;
@@ -32,14 +38,31 @@ namespace JikkoToiro
             return c.a < 0.99f ? Mat.MakeTransparent(c) : Mat.Make(c);
         }
 
-        public const int Count = 10;
+        /// <summary>β版の10ステージ(各色 1)。</summary>
+        public const int BaseCount = 10;
+        /// <summary>追加ステージの番号(各色 4〜7)。</summary>
+        public const int ExtraFirst = 4, ExtraPerGem = 4;
+        public const int Count = BaseCount + BaseCount * ExtraPerGem;
 
-        /// <summary>ステージ選択画面などで使う各ステージの色。</summary>
+        /// <summary>色の並び順(β版のステージ順)。</summary>
         public static readonly Gem[] Order =
         {
             Gem.Ruby, Gem.Sapphire, Gem.Emerald, Gem.Garnet, Gem.Topaz,
             Gem.Amethyst, Gem.Diamond, Gem.Onyx, Gem.Pearl, Gem.Opal,
         };
+
+        /// <summary>通し番号 i のステージの色。0〜9 はβ版、10 以降は色ごとに 4〜7 が並ぶ。</summary>
+        public static Gem GemAt(int i) => i < BaseCount ? Order[i] : Order[(i - BaseCount) / ExtraPerGem];
+        /// <summary>通し番号 i のステージの、色の中での番号。</summary>
+        public static int NumberAt(int i) => i < BaseCount ? 1 : ExtraFirst + (i - BaseCount) % ExtraPerGem;
+
+        /// <summary>シーンに並べる位置。β版は X 方向に 40m おき、追加ステージはその色の列の奥(Z)へ 70m おき。</summary>
+        public static Vector3 PlacementOf(int i)
+        {
+            int col = System.Array.IndexOf(Order, GemAt(i));
+            int row = i < BaseCount ? 0 : NumberAt(i) - ExtraFirst + 1;
+            return new Vector3(col * 40f, 0f, row * 70f);
+        }
 
         static Transform root;
 
@@ -61,6 +84,13 @@ namespace JikkoToiro
         public static StageDef Build(int index, Transform stageRoot)
         {
             root = stageRoot;
+            if (index >= BaseCount)
+            {
+                var def = BuildExtra(GemAt(index), NumberAt(index));
+                def.paintGem = GemAt(index);
+                def.number = NumberAt(index);
+                return def;
+            }
             switch (index)
             {
                 case 0: return Ruby();
@@ -136,16 +166,19 @@ namespace JikkoToiro
             return g;
         }
 
-        static void Water(float x0, float x1, float z0, float z1)
+        /// <summary>水場。top は岸(床)の高さ。水面は top-0.3、水底は top-3。</summary>
+        static WaterVolume Water(float x0, float x1, float z0, float z1, float top = 0f)
         {
-            Box("Water", new Vector3((x0 + x1) / 2f, -0.3f, (z0 + z1) / 2f), new Vector3(x1 - x0, 0.1f, z1 - z0), WaterCol, 0f, false);
-            Box("WaterBed", new Vector3((x0 + x1) / 2f, -3.5f, (z0 + z1) / 2f), new Vector3(x1 - x0, 1f, z1 - z0), WaterBedCol);
-            var trig = Box("WaterKill", new Vector3((x0 + x1) / 2f, -1.6f, (z0 + z1) / 2f), new Vector3(x1 - x0, 2.9f, z1 - z0), WaterCol);
+            Box("Water", new Vector3((x0 + x1) / 2f, top - 0.3f, (z0 + z1) / 2f), new Vector3(x1 - x0, 0.1f, z1 - z0), WaterCol, 0f, false);
+            Box("WaterBed", new Vector3((x0 + x1) / 2f, top - 3.5f, (z0 + z1) / 2f), new Vector3(x1 - x0, 1f, z1 - z0), WaterBedCol);
+            var trig = Box("WaterKill", new Vector3((x0 + x1) / 2f, top - 1.6f, (z0 + z1) / 2f), new Vector3(x1 - x0, 2.9f, z1 - z0), WaterCol);
             Object.DestroyImmediate(trig.GetComponent<MeshRenderer>());
             Object.DestroyImmediate(trig.GetComponent<MeshFilter>());
             trig.GetComponent<Collider>().isTrigger = true;
             trig.AddComponent<KillZone>();
-            trig.AddComponent<WaterVolume>().iceTopY = 0f;
+            var w = trig.AddComponent<WaterVolume>();
+            w.iceTopY = top;
+            return w;
         }
 
         static void Goal(Vector3 pos, Gem g)

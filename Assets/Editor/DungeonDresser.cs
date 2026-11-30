@@ -97,6 +97,17 @@ namespace JikkoToiroEditor
             return stages.Length;
         }
 
+        /// <summary>指定したステージだけを飾る(追加ステージの配置から呼ぶ)。</summary>
+        public static int DressStages(IEnumerable<StageInfo> stages)
+        {
+            var kit = LoadKit();
+            if (!kit.Valid) return -1;
+            int n = 0;
+            foreach (var s in stages.OrderBy(s => s.index)) { Dress(s, kit); n++; }
+            MarkDirty();
+            return n;
+        }
+
         static void MarkDirty()
         {
             for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
