@@ -6,7 +6,14 @@ namespace JikkoToiro
     {
         public Gem paintGem;
         public string title;
+        /// <summary>ヒント3(順番やコツ。ほぼ答え)。</summary>
         public string hint;
+        /// <summary>ヒント1(どこを見ればいいか)。</summary>
+        public string hint1 = "";
+        /// <summary>ヒント2(何を塗ればいいか)。</summary>
+        public string hint2 = "";
+        /// <summary>目標の並び(最後の「ゴールへ進もう」は含めない)。</summary>
+        public System.Collections.Generic.List<StageObjective> objectives = new System.Collections.Generic.List<StageObjective>();
         public Vector3 spawn = new Vector3(0f, 0.05f, 1f);
         public float spawnYaw;
         public bool dark;
@@ -237,10 +244,10 @@ namespace JikkoToiro
             Floor(-4, 4, -1, 30);
             Enclose(-4, 4, -1, 30, 4);
 
-            Meltable("IceWall", new Vector3(0, 2, 10), new Vector3(8, 4, 1), IceCol);
+            var ice = Meltable("IceWall", new Vector3(0, 2, 10), new Vector3(8, 4, 1), IceCol);
             Block(new Vector3(2.6f, 0.5f, 8.6f), Vector3.one);
 
-            Meltable("WoodWall", new Vector3(0, 2, 20), new Vector3(8, 4, 0.6f), WoodCol);
+            var wood = Meltable("WoodWall", new Vector3(0, 2, 20), new Vector3(8, 4, 0.6f), WoodCol);
             Block(new Vector3(-2.6f, 0.5f, 18.6f), Vector3.one);
 
             Goal(new Vector3(0, 1, 27), Gem.Ruby);
@@ -248,7 +255,14 @@ namespace JikkoToiro
             {
                 paintGem = Gem.Ruby,
                 title = "ルビー【燃焼】",
+                hint1 = "壁のそばに、無色のブロックがぽつんと置いてある。",
+                hint2 = "ブロックにルビーを塗ってみよう。",
                 hint = "無色のブロックにルビーを塗ると燃え出す。\n近くの氷や木の壁を溶かして先へ進もう。",
+                objectives =
+                {
+                    new StageObjective("氷の壁を消そう", ice),
+                    new StageObjective("木の壁を消そう", wood),
+                },
             };
         }
 
@@ -269,7 +283,7 @@ namespace JikkoToiro
                 Paint(b);
             }
 
-            Floor(-8, 8, 18, 20);
+            var midShore = Floor(-8, 8, 18, 20);
             Water(-8, 8, 20, 26);
             var mover = Block(new Vector3(-6, -0.25f, 23), new Vector3(4, 0.5f, 4.2f));
             mover.name = "MovingFloor";
@@ -278,7 +292,7 @@ namespace JikkoToiro
             mv.b = new Vector3(6, -0.25f, 23);
             mv.speed = 3f;
 
-            Floor(-1.5f, 1.5f, 26, 33);
+            var lane = Floor(-1.5f, 1.5f, 26, 33);
             Wall(-9, -8, -2, 27, 3);
             Wall(8, 9, -2, 27, 3);
             Wall(-9, 9, -2, -1, 3);
@@ -293,7 +307,14 @@ namespace JikkoToiro
             {
                 paintGem = Gem.Sapphire,
                 title = "サファイア【凍結】",
+                hint1 = "水の中に沈んでいる丸いブイと、左右に往復する床に注目。",
+                hint2 = "ブイにサファイアを塗ってみよう。動く床にも塗れる。",
                 hint = "水に落ちるとやり直し。水中のブイを凍らせると氷の足場ができる。\n動く床も凍らせれば止まる。止める場所をよく見よう。",
+                objectives =
+                {
+                    new StageObjective("1つめの水場の向こう岸へわたろう", midShore, ObjectiveCheck.Reach),
+                    new StageObjective("2つめの水場をわたって、奥の通路へ進もう", lane, ObjectiveCheck.Reach),
+                },
             };
         }
 
@@ -302,8 +323,8 @@ namespace JikkoToiro
         {
             Floor(-6, 6, -1, 22);
             Enclose(-6, 6, -1, 22, 12);
-            Box("Ledge1", new Vector3(0, 2, 13), new Vector3(12, 4, 6), FloorCol);
-            Box("Ledge2", new Vector3(0, 4, 19), new Vector3(12, 8, 6), FloorCol);
+            var ledge1 = Box("Ledge1", new Vector3(0, 2, 13), new Vector3(12, 4, 6), FloorCol);
+            var ledge2 = Box("Ledge2", new Vector3(0, 4, 19), new Vector3(12, 8, 6), FloorCol);
 
             var fan1 = Block(new Vector3(0, 0.25f, 7.5f), new Vector3(2, 0.5f, 2));
             fan1.name = "Fan";
@@ -320,7 +341,14 @@ namespace JikkoToiro
             {
                 paintGem = Gem.Emerald,
                 title = "エメラルド【風】",
-                hint = "平たい台にエメラルドを塗ると上向きの風が吹く。\n風に乗って高台へ飛び移ろう。",
+                hint1 = "床に置かれた平たい台を見てみよう。1段目の高台の上にもある。",
+                hint2 = "平たい台にエメラルドを塗ろう。",
+                hint = "平たい台にエメラルドを塗ると上向きの風が吹く。\n風に乗って高台へ飛び移ろう。上の台は、1段目に上ってから塗ろう。",
+                objectives =
+                {
+                    new StageObjective("1段目の高台に上ろう", ledge1, ObjectiveCheck.Reach),
+                    new StageObjective("2段目の高台に上ろう", ledge2, ObjectiveCheck.Reach),
+                },
             };
         }
 
@@ -344,7 +372,14 @@ namespace JikkoToiro
             {
                 paintGem = Gem.Garnet,
                 title = "ガーネット【重化】",
+                hint1 = "床のスイッチは2つ。箱も2つある。",
+                hint2 = "スイッチに載った箱にガーネットを塗ろう。",
                 hint = "スイッチは「とても重い物」にしか反応しない。\n箱は押して運べる。スイッチに載せてから重くしよう。(重くすると押せない)",
+                objectives =
+                {
+                    new StageObjective("右のスイッチを押そう", plate2),
+                    new StageObjective("左のスイッチも押そう", plate1),
+                },
             };
         }
 
@@ -376,7 +411,13 @@ namespace JikkoToiro
             {
                 paintGem = Gem.Topaz,
                 title = "トパーズ【通電】",
+                hint1 = "左の発電機と右の受電器の間に、ブロックが一列に並んでいる。",
+                hint2 = "並んだブロックを、すべてトパーズにしよう。",
                 hint = "左の発電機から右の受電器まで、トパーズのブロックでつなげば扉が開く。\n色が付いたブロックは先に右クリックで脱色しよう。",
+                objectives =
+                {
+                    new StageObjective("受電器に電気を通そう", receiver),
+                },
             };
         }
 
@@ -384,11 +425,12 @@ namespace JikkoToiro
         static StageDef Amethyst()
         {
             Floor(-4, 4, -1, 11);
-            Floor(-4, 4, 17, 28);
+            var farSide = Floor(-4, 4, 17, 28);
             Enclose(-4, 4, -1, 28, 5);
 
             Block(new Vector3(0, 2, 8), new Vector3(8, 4, 1));
-            Block(new Vector3(0, -0.5f, 14), new Vector3(8, 1, 6), Gem.Amethyst).name = "PhantomFloor";
+            var phantom = Block(new Vector3(0, -0.5f, 14), new Vector3(8, 1, 6), Gem.Amethyst);
+            phantom.name = "PhantomFloor";
             Block(new Vector3(0, 2, 21), new Vector3(8, 4, 1), Gem.Garnet);
 
             Goal(new Vector3(0, 1, 25), Gem.Amethyst);
@@ -396,7 +438,14 @@ namespace JikkoToiro
             {
                 paintGem = Gem.Amethyst,
                 title = "アメジスト【幻影】",
-                hint = "アメジストを塗った物は実体が消えてすり抜けられる。\n逆に、すり抜けてしまう物は…脱色すれば実体に戻る。",
+                hint1 = "行く手をふさぐ壁も、穴の上の紫の床も、塗れる物だ。",
+                hint2 = "白い壁にはアメジストを。紫の床は脱色しよう。",
+                hint = "アメジストを塗った物は実体が消えてすり抜けられる。\n逆に、すり抜けてしまう物は…脱色すれば実体に戻る。\n奥の赤い壁は、脱色してから塗り直そう。",
+                objectives =
+                {
+                    new StageObjective("最初の壁の向こうへ進もう", phantom, ObjectiveCheck.Reach, 1.2f),
+                    new StageObjective("穴の向こう岸へわたろう", farSide, ObjectiveCheck.Reach),
+                },
             };
         }
 
@@ -419,7 +468,7 @@ namespace JikkoToiro
 
             Wall(-7, -1.5f, 14, 15, 5);
             Wall(1.5f, 7, 14, 15, 5);
-            MakeDoor(new Vector3(0, 2.5f, 14.5f), new Vector3(3, 5, 1), ls);
+            var door = MakeDoor(new Vector3(0, 2.5f, 14.5f), new Vector3(3, 5, 1), ls);
 
             // 手がかりの小さな灯り
             var l = new GameObject("DimLight").AddComponent<Light>();
@@ -435,7 +484,13 @@ namespace JikkoToiro
             {
                 paintGem = Gem.Diamond,
                 title = "ダイヤ【光】",
+                hint1 = "左の壁の赤いレーザーの出口と、左奥のセンサー。部屋の右には斜めの板が2枚ある。",
+                hint2 = "斜めの板にダイヤを塗ろう。",
                 hint = "暗い部屋。ダイヤを塗った物は周りを照らし、ビームを反射する。\n斜めの板を光らせて、赤いレーザーをセンサー(左奥)へ導こう。",
+                objectives =
+                {
+                    new StageObjective("センサーにレーザーを当てて、扉を開けよう", door),
+                },
                 dark = true,
             };
         }
@@ -465,7 +520,13 @@ namespace JikkoToiro
             {
                 paintGem = Gem.Onyx,
                 title = "オニキス【引力】",
+                hint1 = "ガラスの仕切りの床ぎわに、細いすき間がある。",
+                hint2 = "スイッチのそばの柱にオニキスを塗ろう。",
                 hint = "オニキスを塗った物は周りの物を引き寄せる。\nガラスの向こうの箱を、すき間からスイッチの上まで引き寄せよう。",
+                objectives =
+                {
+                    new StageObjective("スイッチの上に箱を載せよう", plate),
+                },
                 spawn = new Vector3(-4, 0.05f, 1),
             };
         }
@@ -474,13 +535,15 @@ namespace JikkoToiro
         static StageDef Pearl()
         {
             Floor(-4, 4, -1, 4);
+            GameObject hole = null;
             for (int i = 0; i < 6; i++)
             {
                 float z = 5 + 2 * i;
                 var tile = Box("BridgeTile", new Vector3(0, -0.5f, z), new Vector3(2, 1, 2), FloorCol);
                 if (i == 1 || i == 3 || i == 4) Paint(tile, Gem.Amethyst);
+                if (i == 1) hole = tile;
             }
-            Floor(-4, 4, 16, 24);
+            var farSide = Floor(-4, 4, 16, 24);
 
             foreach (float z in new[] { 9f, 13f })
             {
@@ -505,7 +568,14 @@ namespace JikkoToiro
             {
                 paintGem = Gem.Pearl,
                 title = "パール【浄化】",
+                hint1 = "橋の紫のタイルは踏めない。横からは風も吹いている。脱色ビームは使えない。",
+                hint2 = "橋の右にある、柱の上の玉にパールを塗ろう。",
                 hint = "このステージでは脱色ビームが使えない！\nパールを塗った物は、周りの色をまとめて消し去る。",
+                objectives =
+                {
+                    new StageObjective("橋の穴をふさごう", hole, ObjectiveCheck.Cleared),
+                    new StageObjective("橋をわたりきろう", farSide, ObjectiveCheck.Reach),
+                },
                 allowBleach = false,
             };
         }
@@ -524,10 +594,11 @@ namespace JikkoToiro
             Block(new Vector3(0, 1.5f, 8), new Vector3(2, 3, 0.6f)).name = "Gate";
             Meltable("IceWall", new Vector3(0, 1.5f, 8.8f), new Vector3(2, 3, 0.5f), IceCol);
 
-            Floor(-6, 6, 8, 26);
+            var hall = Floor(-6, 6, 8, 26);
             Wall(-7, -6, 7.7f, 27, 10);
             Wall(6, 7, 7.7f, 27, 10);
-            Wall(-6, 6, 26, 27, 10);            Box("Ledge", new Vector3(0, 2, 22), new Vector3(12, 4, 8), FloorCol);
+            Wall(-6, 6, 26, 27, 10);
+            var ledge = Box("Ledge", new Vector3(0, 2, 22), new Vector3(12, 4, 8), FloorCol);
             var fan = Block(new Vector3(0, 0.25f, 15), new Vector3(2, 0.5f, 2));
             fan.name = "Fan";
             fan.windLength = 7f;
@@ -537,7 +608,14 @@ namespace JikkoToiro
             {
                 paintGem = Gem.Opal,
                 title = "オパール【変化】",
-                hint = "オパールは2秒ごとに属性が決まった順番で切り替わる。\nルビー→サファイア→エメラルド→トパーズ→ガーネット→ダイヤ→オニキス→アメジスト→…\n今の属性と次の属性を読んで進もう。",
+                hint1 = "門の奥には氷の壁。広間には平たい台がある。",
+                hint2 = "門と平たい台にオパールを塗って、属性が変わるのを見よう。",
+                hint = "オパールは2秒ごとに属性が決まった順番で切り替わる。\nルビー→サファイア→エメラルド→トパーズ→ガーネット→ダイヤ→オニキス→アメジスト→…\nルビーで奥の氷を溶かし、アメジストの間に門を抜け、エメラルドの風で高台へ。",
+                objectives =
+                {
+                    new StageObjective("門の先へ進もう", hall, ObjectiveCheck.Reach),
+                    new StageObjective("高台に上ろう", ledge, ObjectiveCheck.Reach),
+                },
             };
         }
     }

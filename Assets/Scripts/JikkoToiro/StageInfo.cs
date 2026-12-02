@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace JikkoToiro
@@ -12,7 +13,16 @@ namespace JikkoToiro
         public int index;
         public Gem paintGem = Gem.Ruby;
         public string title = "";
+        [Header("ヒント(H キーで1段ずつ開く。空の段は飛ばす)")]
+        [Tooltip("ヒント1: どこを見ればいいか(軽め)")]
+        [TextArea(1, 3)] public string hint1 = "";
+        [Tooltip("ヒント2: 何を塗ればいいか")]
+        [TextArea(1, 3)] public string hint2 = "";
+        [Tooltip("ヒント3: 順番やコツ(ほぼ答え)")]
         [TextArea(2, 5)] public string hint = "";
+
+        [Header("目標(上から順に達成していく。最後は自動で「ゴールへ進もう」)")]
+        public List<StageObjective> objectives = new List<StageObjective>();
 
         [Header("スタート地点(このオブジェクトから見たローカル座標)")]
         public Vector3 spawn = new Vector3(0f, 0.05f, 1f);
@@ -34,6 +44,9 @@ namespace JikkoToiro
             paintGem = paintGem,
             title = title,
             hint = hint,
+            hint1 = hint1,
+            hint2 = hint2,
+            objectives = new List<StageObjective>(objectives),
             spawn = spawn,
             spawnYaw = spawnYaw,
             dark = dark,
@@ -48,6 +61,9 @@ namespace JikkoToiro
             paintGem = d.paintGem;
             title = d.title;
             hint = d.hint;
+            hint1 = d.hint1;
+            hint2 = d.hint2;
+            objectives = new List<StageObjective>(d.objectives);
             spawn = d.spawn;
             spawnYaw = d.spawnYaw;
             dark = d.dark;
