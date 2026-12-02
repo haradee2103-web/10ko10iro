@@ -211,11 +211,17 @@ Shader "JikkoToiro/Crystal"
                 behind.g = SampleSceneColor(saturate(suv + off)).g;
                 behind.b = SampleSceneColor(saturate(suv + off * (1.0 + _Dispersion))).b;
                 // 無色は澄んだ薄い青白、塗るとその宝石の色のガラスになる(色の付いたガラス越しに見える)
-                half3 tint = lerp(_ClearTint.rgb, lerp(_ClearTint.rgb, baseCol * 1.1h, _GemTint), sat);
+                // 宝石の色は明るさをそろえて(ガーネットのような暗い色も)はっきり色が付くようにする。
+                // オニキスのような黒い宝石は、色ではなく暗いガラスにする
+                half peak = max(baseCol.r, max(baseCol.g, baseCol.b));
+                half3 hue = baseCol / max(peak, 0.05h);
+                half dark = saturate(1.0h - peak * 2.5h);
+                half3 tint = lerp(_ClearTint.rgb, lerp(_ClearTint.rgb, hue, _GemTint), sat);
+                half clarity = _Clarity * (1.0h - 0.35h * sat) * (1.0h - 0.85h * dark);
                 half3 ambient = inputData.bakedGI + 0.12h;
-                col.rgb += behind * tint * (1.0h - fresnel) * _Clarity;
-                // 色付きのガラスは中がほんのり色で光る(暗い部屋でも色が分かるように)
-                col.rgb += baseCol * ambient * sat * (1.0h - _Clarity * 0.7h) * 0.5h;
+                col.rgb += behind * tint * (1.0h - fresnel) * clarity;
+                // 色付きのガラスは中が色で光る(後ろが暗くても、暗い部屋でも色が分かるように)
+                col.rgb += hue * baseCol * (ambient + 0.15h) * sat * 0.6h;
 
                 // ---- 辺と縁: 丸めた辺に光が集まって明るく光る。縁はうっすら白く
                 half3 glintCol = lerp(half3(1, 1, 1), baseCol, 0.3h * sat);
