@@ -34,6 +34,10 @@
 - メニュー「十個十色 > 追加ステージをシーンに配置 (各色 4〜7)」は追加の40ステージだけを作り直し、ダンジョン風に飾って保存する。β版の10ステージ(手で編集した分も)はそのまま残る
 - メニュー「十個十色 > ステージをダンジョン風に飾る」で、床(`Floor` `Ledge`)と壁(`Wall`)を Low Poly Dungeons Lite の床タイル・石壁で覆い、壁の高さに天井を張って全ステージを屋内にする。床・壁・天井・支柱の箱は当たり判定としてだけ残して表示を消し、見える面(高台やプールの縁、出入口の上の壁の下面も含む)はすべてアセットで覆う。壁の無いステージ(パール)は見た目だけの壁・天井・谷底で囲む。床にはところどころ鉄格子を埋め込み、柱・松明・壁飾り・小物を置く。天井は影を落とさないので、部屋の中は今までどおり日光で明るい。飾りは各ステージの `DungeonDeco` の下にまとまり、当たり判定は切ってあるので遊び方は変わらない。何度実行しても飾り直すだけ。外す時は「ダンジョンの飾りを外す」。ステージを作り直した後はもう一度実行する
 - `SampleScene` など、ステージが置かれていないシーンを再生すると、従来どおりコードでステージを組み立てる
+- ビームを当てられる物(`Paintable`)は水晶の見た目になる。形は Blender で作った水晶モデル(`Assets/Models/Crystal/`。箱 → 形違い3種のブロック、球 → カット面のオーブ)で、Unity の Cube / Sphere と同じ大きさなので、当たり判定(BoxCollider / SphereCollider)・スケール・位置はそのまま。ブロックの形違いは位置で決まる。再生中は Cube / Sphere のままの物も自動で水晶モデルにする。色は水晶シェーダー(`JikkoToiro/Crystal`)で、斜めのカット面ほど光る
+- メニュー「十個十色 > 塗れる物を水晶モデルにする (Main.unity)」で、シーン上の塗れる物のメッシュだけを水晶モデルに差し替えて保存する(何度実行してもよい)。「塗れる物を元の形に戻す (Main.unity)」で Cube / Sphere に戻す。ステージを作り直すメニューで作った物は最初から水晶モデルになる。物を新しく足した時(Cube / Sphere に `Paintable` を付けた時)はもう一度実行するとシーン上の見た目もそろう
+- メニュー「十個十色 > 水晶モデルの確認 (当たり判定と撮影)」で、塗れる物の見た目と当たり判定がずれていないかを数え、各ステージの見た目を `Temp/CrystalCheck/` に撮る
+- 水晶モデルを作り直す時は、リポジトリのルートで `"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" --background --factory-startup --python Tools/Blender/make_crystals.py` を実行する(末尾に `-- --preview <フォルダ>` を付けると確認用の画像も出る)。形はスクリプト先頭の `BLOCKS` で変えられる
 
 色の付いた物は、一度脱色しないと塗り替えられない。
 
@@ -84,6 +88,9 @@
 - `Sfx.cs` 効果音と環境音をコードで合成(音声ファイルなしの仮音)
 - `PlayerController.cs` 一人称移動とペイント/脱色ビーム
 - `Paintable.cs` 色の状態と10属性の効果
+- `CrystalLook.cs` 塗れる物を水晶の見た目にする(Cube / Sphere のメッシュを水晶モデルに差し替え、マテリアルを水晶シェーダーに)
+- `CrystalMeshSet.cs` 水晶モデルへの参照表(`Resources/CrystalMeshes.asset`。メニューが作成・更新する)
+- `PhantomFx.cs` 幻影になった物の光る殻と紫の粒
 - `Stages.cs` β版10ステージの初期配置データと部品(Main.unity への書き出し元)
 - `Stages.Extra.cs` 追加40ステージ(各色 4〜7)の初期配置データ
 - `StageInfo.cs` シーンに置いたステージの情報
@@ -91,5 +98,10 @@
 - `Editor/DungeonDresser.cs` ステージをダンジョン風に飾るメニュー
 - `Editor/PlayStageJump.cs` 再生中に F8 / Shift+F8 でステージを切り替えるテスト用メニュー
 - `Editor/StageGuideFiller.cs` 目標とヒントだけを Main.unity のステージに流し込むメニュー
+- `Editor/CrystalModels.cs` 塗れる物を水晶モデルにする / 元の形に戻すメニューと、水晶モデルの FBX の読み込み設定
+- `Editor/CrystalCheck.cs` 水晶モデルと当たり判定のずれを数えて各ステージを撮る確認メニュー
+- `Editor/CrystalConverter.cs` 塗れる物のマテリアル(`Paint_○○`)を水晶シェーダーにする / 戻すメニュー
+- `Assets/Shaders/JikkoToiroCrystal.shader` 水晶シェーダー(`_Box` は元の Cube 用の辺の光。水晶モデルでは切って、`_FacetGlow` でカット面を光らせる)
+- `Tools/Blender/make_crystals.py` 水晶モデルを作って FBX に書き出す Blender スクリプト
 - その他ギミック: `Door` `PressurePlate` `PowerSource/Receiver` `LaserEmitter/Sensor` `Meltable` `Mover` など
 - 追加ステージ用ギミック(1クラス1ファイル): `IceSlider`(氷すべり) `Rotator` `CrackedFloor` `Floater` `Seesaw` `RevealByLight` `LightSensor` `OnyxCarrier` `Dropper` `PowerDock` `FrozenIn` `Slippery` `IceSurface` `Unpushable` `BeamThrough`。物理マテリアルは `Gimmicks.cs`(`PhysMats`)

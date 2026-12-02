@@ -121,10 +121,12 @@ namespace JikkoToiroEditor
             var info = root.gameObject.AddComponent<StageInfo>();
             info.index = i;
             info.CopyFrom(def);
+            var crystals = CrystalModels.EnsureSet(); // 塗れる物は水晶モデルの形にする(当たり判定はそのまま)
             foreach (var p in root.GetComponentsInChildren<Paintable>(true))
             {
                 var r = p.GetComponent<Renderer>();
                 if (r != null) r.sharedMaterial = PaintMaterial(p.gem);
+                CrystalLook.SwapMesh(p.GetComponent<MeshFilter>(), crystals);
             }
             return info;
         }

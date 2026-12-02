@@ -10817,7 +10817,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 27115531}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &27160571
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13240,7 +13240,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 31959679}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &32000557
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15169,7 +15169,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 35347653}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}
 --- !u!1001 &35536193
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16051,7 +16051,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37416484}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &37544027
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16967,7 +16967,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 41750687}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1 &42194255
 GameObject:
   m_ObjectHideFlags: 0
@@ -17209,7 +17209,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 42568338}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1 &42947325
 GameObject:
   m_ObjectHideFlags: 0
@@ -19864,7 +19864,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 47965198}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &48332739
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22686,7 +22686,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 54731251}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &54855844
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25158,7 +25158,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 61379743}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &61394818
 GameObject:
   m_ObjectHideFlags: 0
@@ -35000,7 +35000,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 84319825}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &84528661
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -47357,7 +47357,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 114234070}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1 &114460943
 GameObject:
   m_ObjectHideFlags: 0
@@ -49164,7 +49164,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 118184999}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &118250801
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -50002,7 +50002,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 121943069}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}
 --- !u!1001 &122398850
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -51967,7 +51967,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 126355027}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1 &126551081
 GameObject:
   m_ObjectHideFlags: 0
@@ -53036,7 +53036,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 128749361}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &129082960
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -60324,7 +60324,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 144902100}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &145283592
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -64571,6 +64571,7 @@ GameObject:
   m_Component:
   - component: {fileID: 158690555}
   - component: {fileID: 158690556}
+  - component: {fileID: 158690557}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -64658,6 +64659,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &158690557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 158690554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &158829821
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -68656,7 +68680,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 169453526}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1 &169733227
 GameObject:
   m_ObjectHideFlags: 0
@@ -71492,6 +71516,7 @@ GameObject:
   m_Component:
   - component: {fileID: 174590376}
   - component: {fileID: 174590377}
+  - component: {fileID: 174590378}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -71579,6 +71604,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &174590378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 174590375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &174679668
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -72651,7 +72699,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 177023540}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &177163658
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -74777,7 +74825,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 180559837}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}
 --- !u!1001 &180671192
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -81695,7 +81743,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 194879999}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &195009925
 GameObject:
   m_ObjectHideFlags: 0
@@ -88503,7 +88551,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 211815354}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &211923145
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -94471,7 +94519,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 226716753}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &226787264
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -101673,7 +101721,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 247222053}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}
 --- !u!1001 &247347473
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -105503,7 +105551,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 256141341}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &256571404
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -112188,7 +112236,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 272767479}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}
 --- !u!1 &272855795
 GameObject:
   m_ObjectHideFlags: 0
@@ -114382,7 +114430,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 278401420}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &278746487
 GameObject:
   m_ObjectHideFlags: 0
@@ -114884,6 +114932,7 @@ GameObject:
   m_Component:
   - component: {fileID: 278931103}
   - component: {fileID: 278931104}
+  - component: {fileID: 278931105}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -114971,6 +115020,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &278931105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278931102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &279083540
 GameObject:
   m_ObjectHideFlags: 0
@@ -127015,7 +127087,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 305520147}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &305520513
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -145397,7 +145469,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 353256346}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &353376123
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -164266,6 +164338,7 @@ GameObject:
   m_Component:
   - component: {fileID: 398453843}
   - component: {fileID: 398453844}
+  - component: {fileID: 398453845}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -164353,6 +164426,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &398453845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 398453842}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &398632291
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -169100,7 +169196,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 407599967}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &407967011
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -179809,7 +179905,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 435892910}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &436063402
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -181073,6 +181169,7 @@ GameObject:
   m_Component:
   - component: {fileID: 439460507}
   - component: {fileID: 439460508}
+  - component: {fileID: 439460509}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -181160,6 +181257,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &439460509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 439460506}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &439470841
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -182803,7 +182923,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 443867108}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &444279723
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -187824,6 +187944,7 @@ GameObject:
   m_Component:
   - component: {fileID: 456969426}
   - component: {fileID: 456969427}
+  - component: {fileID: 456969428}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -187911,6 +188032,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &456969428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 456969425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &457433563
 GameObject:
   m_ObjectHideFlags: 0
@@ -193244,7 +193388,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 470485240}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &470509822
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -195505,7 +195649,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 475771603}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &475803203
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -197269,7 +197413,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 480204860}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &480426361
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -222784,7 +222928,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 544192027}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &544397318
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -226189,7 +226333,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 552722519}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &553193974
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -227974,7 +228118,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 555560168}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!4 &555560174
 Transform:
   m_ObjectHideFlags: 0
@@ -228789,7 +228933,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 558013741}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &558449042
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -229075,7 +229219,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 558823902}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &559286511
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -240913,7 +241057,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 585748272}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &585768471
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -254473,6 +254617,7 @@ GameObject:
   m_Component:
   - component: {fileID: 623373570}
   - component: {fileID: 623373571}
+  - component: {fileID: 623373572}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -254560,6 +254705,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &623373572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 623373569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &623612674
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -276567,7 +276735,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 678529660}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1 &678544153
 GameObject:
   m_ObjectHideFlags: 0
@@ -284147,6 +284315,7 @@ GameObject:
   m_Component:
   - component: {fileID: 697666082}
   - component: {fileID: 697666083}
+  - component: {fileID: 697666084}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -284234,6 +284403,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &697666084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 697666081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &697867565
 GameObject:
   m_ObjectHideFlags: 0
@@ -284395,7 +284587,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 697867565}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1 &697906523
 GameObject:
   m_ObjectHideFlags: 0
@@ -293997,7 +294189,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 725236236}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &725292102
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -299777,6 +299969,7 @@ GameObject:
   m_Component:
   - component: {fileID: 736398211}
   - component: {fileID: 736398212}
+  - component: {fileID: 736398213}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -299864,6 +300057,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &736398213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 736398210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &737123839
 GameObject:
   m_ObjectHideFlags: 0
@@ -300450,6 +300666,7 @@ GameObject:
   m_Component:
   - component: {fileID: 738955814}
   - component: {fileID: 738955815}
+  - component: {fileID: 738955816}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -300537,6 +300754,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &738955816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 738955813}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &738989124
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -303564,7 +303804,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 743890821}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &744516611
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -306726,7 +306966,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 750269365}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &750283430
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -312124,7 +312364,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 762576484}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &762830441
 GameObject:
   m_ObjectHideFlags: 0
@@ -312892,6 +313132,7 @@ GameObject:
   m_Component:
   - component: {fileID: 764871177}
   - component: {fileID: 764871178}
+  - component: {fileID: 764871179}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -312979,6 +313220,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &764871179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 764871176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &764888487
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -316017,6 +316281,7 @@ GameObject:
   m_Component:
   - component: {fileID: 773670513}
   - component: {fileID: 773670514}
+  - component: {fileID: 773670515}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -316104,6 +316369,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &773670515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 773670512}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &773784639
 GameObject:
   m_ObjectHideFlags: 0
@@ -323145,6 +323433,7 @@ GameObject:
   m_Component:
   - component: {fileID: 791851694}
   - component: {fileID: 791851695}
+  - component: {fileID: 791851696}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -323232,6 +323521,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &791851696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 791851693}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &791922221
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -334018,7 +334330,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 819809582}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &819946301
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -340547,7 +340859,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 833547544}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &833863710
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -352150,7 +352462,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 859777933}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1 &860054630
 GameObject:
   m_ObjectHideFlags: 0
@@ -353365,7 +353677,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 862326898}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &862552779
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -355744,7 +356056,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 868236768}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}
 --- !u!1001 &868375892
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -360377,6 +360689,7 @@ GameObject:
   m_Component:
   - component: {fileID: 881472767}
   - component: {fileID: 881472768}
+  - component: {fileID: 881472769}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -360464,6 +360777,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &881472769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 881472766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &881899719
 GameObject:
   m_ObjectHideFlags: 0
@@ -367881,7 +368217,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 898777840}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &898892516
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -368200,6 +368536,7 @@ GameObject:
   m_Component:
   - component: {fileID: 899962692}
   - component: {fileID: 899962693}
+  - component: {fileID: 899962694}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -368287,6 +368624,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &899962694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 899962691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &900406618
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -373613,7 +373973,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 915330503}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &915989664
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -388344,6 +388704,7 @@ GameObject:
   m_Component:
   - component: {fileID: 948370566}
   - component: {fileID: 948370567}
+  - component: {fileID: 948370568}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -388431,6 +388792,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &948370568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 948370565}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &948651723
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -401466,7 +401850,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 981456906}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &981473878
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -404534,7 +404918,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 986273436}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &986456191
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -407223,7 +407607,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 990834452}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &991293600
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -413849,6 +414233,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1007835075}
   - component: {fileID: 1007835076}
+  - component: {fileID: 1007835077}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -413936,6 +414321,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1007835077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1007835074}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1007897935
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -419107,7 +419515,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1019756663}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1020122218
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -420898,7 +421306,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1024003580}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1 &1024062450
 GameObject:
   m_ObjectHideFlags: 0
@@ -427609,7 +428017,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1039513520}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1040101584
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -427849,7 +428257,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1040109054}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1040148945
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -428423,7 +428831,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1041375176}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1 &1041527030
 GameObject:
   m_ObjectHideFlags: 0
@@ -437601,7 +438009,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1069698657}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1070281120
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -441422,7 +441830,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1079844080}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &1080331047
 GameObject:
   m_ObjectHideFlags: 0
@@ -443130,7 +443538,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1083173130}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1083215276
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -453294,7 +453702,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1110088061}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1110231274
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -460124,7 +460532,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1125752190}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1125975423
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -461262,7 +461670,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1128164080}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1 &1128468967
 GameObject:
   m_ObjectHideFlags: 0
@@ -461425,6 +461833,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1128670999}
   - component: {fileID: 1128671000}
+  - component: {fileID: 1128671001}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -461512,6 +461921,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1128671001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1128670998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1128805073
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -463278,7 +463710,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1132998425}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1133176937
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -464896,7 +465328,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1137810114}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1137888734
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -467954,7 +468386,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1145163671}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1145228555
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -470693,7 +471125,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1151257677}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1151440330
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -484025,6 +484457,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1184089952}
   - component: {fileID: 1184089953}
+  - component: {fileID: 1184089954}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -484112,6 +484545,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1184089954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184089951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1184853118
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -485177,7 +485633,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1188385548}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1188403960
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -486555,6 +487011,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1191648100}
   - component: {fileID: 1191648101}
+  - component: {fileID: 1191648102}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -486642,6 +487099,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1191648102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1191648099}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1191770698
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -490650,7 +491130,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1201721565}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}
 --- !u!1001 &1201960624
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -492592,6 +493072,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1206843664}
   - component: {fileID: 1206843665}
+  - component: {fileID: 1206843666}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -492679,6 +493160,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1206843666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206843663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1206940556
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -502901,6 +503405,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1231836085}
   - component: {fileID: 1231836086}
+  - component: {fileID: 1231836087}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -502988,6 +503493,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1231836087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231836084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &1231853203
 GameObject:
   m_ObjectHideFlags: 0
@@ -509999,7 +510527,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1247575145}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1247683820
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -512455,7 +512983,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1252721662}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1 &1253276461
 GameObject:
   m_ObjectHideFlags: 0
@@ -517106,7 +517634,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1265440891}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1265594600
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -520568,7 +521096,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1273022991}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1273866504
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -526744,7 +527272,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1289174214}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1289624694
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -531867,7 +532395,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1305085940}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1305098060
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -541023,7 +541551,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1326296432}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1 &1326383934
 GameObject:
   m_ObjectHideFlags: 0
@@ -542731,6 +543259,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1331659518}
   - component: {fileID: 1331659519}
+  - component: {fileID: 1331659520}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -542818,6 +543347,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1331659520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1331659517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &1331676380
 GameObject:
   m_ObjectHideFlags: 0
@@ -551286,7 +551838,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1351129235}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1351144497
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -557796,7 +558348,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1366803893}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1366833488
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -561645,7 +562197,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1377882799}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1377997391
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -563234,6 +563786,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1382215065}
   - component: {fileID: 1382215066}
+  - component: {fileID: 1382215067}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -563321,6 +563874,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1382215067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1382215064}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &1383112088
 GameObject:
   m_ObjectHideFlags: 0
@@ -571652,7 +572228,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1404233307}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1404239412
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -592133,7 +592709,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1454626795}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1455058423
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -601182,7 +601758,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1475248703}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1475305260
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -607055,7 +607631,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1491563859}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1 &1491674780
 GameObject:
   m_ObjectHideFlags: 0
@@ -607354,6 +607930,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1492930450}
   - component: {fileID: 1492930451}
+  - component: {fileID: 1492930452}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -607441,6 +608018,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1492930452
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492930449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1493084026
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -610095,7 +610695,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1499528400}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &1499556509
 GameObject:
   m_ObjectHideFlags: 0
@@ -610229,7 +610829,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1499556509}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1499597060
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -611219,7 +611819,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1501911252}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1502155830
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -614068,7 +614668,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1508031154}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1508037615
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -617631,7 +618231,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1516656831}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1516679637
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -622138,7 +622738,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1526535787}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1526553320
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -624760,7 +625360,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1532556808}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1532633130
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -628018,7 +628618,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1538875012}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1538898428
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -629504,7 +630104,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1542663418}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1542875284
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -633052,7 +633652,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1553988716}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1554301024
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -634284,7 +634884,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1557004915}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &1557045425
 GameObject:
   m_ObjectHideFlags: 0
@@ -640205,7 +640805,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1572344137}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1 &1572369898
 GameObject:
   m_ObjectHideFlags: 0
@@ -659501,7 +660101,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1616693454}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1616796342
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -665552,7 +666152,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1627979126}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}
 --- !u!1001 &1628015388
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -665838,7 +666438,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1628399704}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &1628622222
 GameObject:
   m_ObjectHideFlags: 0
@@ -666310,7 +666910,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1629785104}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}
 --- !u!1 &1629814701
 GameObject:
   m_ObjectHideFlags: 0
@@ -668362,6 +668962,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1636534889}
   - component: {fileID: 1636534890}
+  - component: {fileID: 1636534891}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -668449,6 +669050,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1636534891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636534888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1636605754
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -669950,6 +670574,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1641899332}
   - component: {fileID: 1641899333}
+  - component: {fileID: 1641899334}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -670037,6 +670662,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1641899334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1641899331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1642035618
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -683374,7 +684022,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1675963540}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &1676252628
 GameObject:
   m_ObjectHideFlags: 0
@@ -685555,7 +686203,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1680783871}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1680877599
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -689114,7 +689762,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1688066338}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1688257728
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -690858,6 +691506,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1692581536}
   - component: {fileID: 1692581537}
+  - component: {fileID: 1692581538}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -690945,6 +691594,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1692581538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1692581535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &1693090432
 GameObject:
   m_ObjectHideFlags: 0
@@ -694209,7 +694881,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1701439637}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &1701507009
 GameObject:
   m_ObjectHideFlags: 0
@@ -711850,6 +712522,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1750873104}
   - component: {fileID: 1750873105}
+  - component: {fileID: 1750873106}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -711937,6 +712610,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1750873106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1750873103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1751062093
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -718782,7 +719478,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1769248305}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &1769540468
 GameObject:
   m_ObjectHideFlags: 0
@@ -719504,7 +720200,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1771544927}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1771741181
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -720303,6 +720999,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1773156455}
   - component: {fileID: 1773156456}
+  - component: {fileID: 1773156457}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -720390,6 +721087,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1773156457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1773156454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1773187986
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -722985,7 +723705,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1779433803}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1779562886
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -724452,7 +725172,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1782688386}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1782749172
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -731567,7 +732287,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1797088241}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1797106803
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -733021,6 +733741,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1800859434}
   - component: {fileID: 1800859435}
+  - component: {fileID: 1800859436}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -733108,6 +733829,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1800859436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800859433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &1800863257
 GameObject:
   m_ObjectHideFlags: 0
@@ -737534,6 +738278,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1810648212}
   - component: {fileID: 1810648213}
+  - component: {fileID: 1810648214}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -737621,6 +738366,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1810648214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810648211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1810700042
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -740740,6 +741508,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1820045074}
   - component: {fileID: 1820045075}
+  - component: {fileID: 1820045076}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -740827,6 +741596,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1820045076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1820045073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1820467936
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -751476,7 +752268,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1846814261}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}
 --- !u!1001 &1846818642
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -752598,7 +753390,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1848433008}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1848832102
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -753922,7 +754714,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1852280718}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1852382777
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -754950,7 +755742,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1854765665}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1 &1854833074
 GameObject:
   m_ObjectHideFlags: 0
@@ -757026,7 +757818,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1859523182}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}
 --- !u!1001 &1859536938
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -761475,7 +762267,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1871758372}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1871834792
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -767959,7 +768751,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1888450339}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1888553310
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -772748,7 +773540,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1898410793}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1898554734
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -772980,7 +773772,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1898670964}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1898819124
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -776526,7 +777318,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1908497810}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1908770614
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -778781,6 +779573,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1915407027}
   - component: {fileID: 1915407028}
+  - component: {fileID: 1915407029}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -778868,6 +779661,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1915407029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1915407026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1915420316
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -784666,7 +785482,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1926490090}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &1926563528
 GameObject:
   m_ObjectHideFlags: 0
@@ -792696,7 +793512,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1945889775}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1001 &1946073683
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -793109,7 +793925,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1947218903}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1947492536
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -795251,7 +796067,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1952349925}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &1952519192
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -797379,7 +798195,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1958750584}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1958798478
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -809019,7 +809835,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1989868464}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &1990231635
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -821536,7 +822352,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2020456318}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1001 &2021206662
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -838162,7 +838978,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2063516243}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &2063745850
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -839052,7 +839868,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2065482849}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1 &2065746497
 GameObject:
   m_ObjectHideFlags: 0
@@ -839186,7 +840002,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2065746497}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &2065783811
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -843309,6 +844125,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2073884193}
   - component: {fileID: 2073884194}
+  - component: {fileID: 2073884195}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -843396,6 +844213,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &2073884195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2073884192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &2074011319
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -854186,7 +855026,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2102342848}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
 --- !u!1 &2102532070
 GameObject:
   m_ObjectHideFlags: 0
@@ -856622,7 +857462,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2108581708}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
 --- !u!1001 &2108595863
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -865146,7 +865986,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2130620405}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
 --- !u!1 &2130727048
 GameObject:
   m_ObjectHideFlags: 0
@@ -870338,6 +871178,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2142481201}
   - component: {fileID: 2142481202}
+  - component: {fileID: 2142481203}
   m_Layer: 0
   m_Name: TorchLight
   m_TagString: Untagged
@@ -870425,6 +871266,29 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &2142481203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142481200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &2142664911
 PrefabInstance:
   m_ObjectHideFlags: 0

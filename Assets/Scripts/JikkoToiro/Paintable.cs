@@ -71,6 +71,7 @@ namespace JikkoToiro
             initialized = true;
             rend = GetComponent<Renderer>();
             if (rend != null) mat = rend.material;
+            CrystalLook.Apply(mat, rend, canPaint); // ビームを当てられる物は水晶の見た目にする
             cols = GetComponents<Collider>();
             colWasTrigger = new bool[cols.Length];
             colBaseMat = new PhysicsMaterial[cols.Length];
