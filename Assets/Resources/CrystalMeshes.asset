@@ -13,7 +13,5 @@ MonoBehaviour:
   m_Name: CrystalMeshes
   m_EditorClassIdentifier: 
   blocks:
-  - {fileID: -5845763424171220795, guid: cccab8d91b1599940b88cf7244629887, type: 3}
-  - {fileID: -1962539170643733196, guid: db05044c1fa90c44793fc3d0f08b83b0, type: 3}
-  - {fileID: -7058502441962308814, guid: 4acd491a1aee0e740b799033d710e0aa, type: 3}
+  - {fileID: 5527080495704178015, guid: cb2c702b120b3404298495adf8d491cb, type: 3}
   orb: {fileID: 3783806946882436769, guid: f70cb61c4952aca46bc49c61bfe8b0f2, type: 3}

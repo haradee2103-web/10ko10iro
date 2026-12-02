@@ -12,11 +12,18 @@ namespace JikkoToiroEditor
     /// <summary>
     /// 塗れる物の見た目(メッシュ)と当たり判定がずれていないかを確かめ、各ステージの見た目を画像に撮るメニュー。
     /// メニュー: 十個十色 > 水晶モデルの確認 (当たり判定と撮影)
-    /// 結果は Console と Temp/CrystalCheck/ (report.txt と画像)に出る。
+    /// 結果は Console と Logs/CrystalCheck/ (report.txt と画像)に出る。
     /// </summary>
     public static class CrystalCheck
     {
-        const string OutDir = "Temp/CrystalCheck";
+        const string OutDir = "Logs/CrystalCheck"; // Temp はエディタを閉じると消えるので Logs に出す(どちらも git には入らない)
+
+        /// <summary>バッチモード用: Main.unity を開いて確認・撮影する。</summary>
+        public static void RunBatch()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(StageBaker.ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            Run();
+        }
 
         [MenuItem("十個十色/水晶モデルの確認 (当たり判定と撮影)")]
         static void Run()

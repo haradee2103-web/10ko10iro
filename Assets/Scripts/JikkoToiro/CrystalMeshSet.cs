@@ -11,11 +11,11 @@ namespace JikkoToiro
     {
         public const string ResourcePath = "CrystalMeshes";
         public const string ModelDir = "Assets/Models/Crystal";
-        public static readonly string[] BlockNames = { "CrystalBlockA", "CrystalBlockB", "CrystalBlockC" };
+        public static readonly string[] BlockNames = { "CrystalBlock" };
         public const string OrbName = "CrystalOrb";
 
-        [Tooltip("箱(Cube)の代わり。形違い")]
-        public Mesh[] blocks = new Mesh[3];
+        [Tooltip("箱(Cube)の代わり(ガラスのクリスタルキューブ)。複数入れると位置で選ぶ")]
+        public Mesh[] blocks = new Mesh[1];
         [Tooltip("球(Sphere)の代わり")]
         public Mesh orb;
 

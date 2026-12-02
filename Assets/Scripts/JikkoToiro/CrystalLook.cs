@@ -30,16 +30,23 @@ namespace JikkoToiro
             var mf = r != null ? r.GetComponent<MeshFilter>() : null;
             SwapMesh(mf, CrystalMeshSet.Get());
             if (m == null || Shader == null) return;
-            if (m.shader != Shader)
-            {
-                int queue = m.renderQueue;
-                m.shader = Shader; // 同じ名前の項目(色・発光・半透明の設定)は引き継がれる
-                m.renderQueue = queue;
-            }
-            // 箱の辺を光らせる処理(_Box)は、元の Cube のままの時だけ使う。水晶モデルはカット面そのものが光る
+            if (m.shader != Shader) m.shader = Shader; // 同じ名前の項目(色・発光・半透明の設定)は引き継がれる
+            UseGlassQueue(m);
+            // 箱の辺を光らせる処理(_Box)は、元の Cube のままの時だけ使う。水晶モデルは丸めた辺そのものが光る
             bool box = mf != null && mf.sharedMesh != null && mf.sharedMesh.name.StartsWith("Cube");
             m.SetFloat("_Box", box ? 1f : 0f);
             SetLocked(m, !canPaint);
+        }
+
+        /// <summary>
+        /// 不透明の水晶は、後ろの景色(URP の Opaque Texture)を透かして描くので、不透明な物を描き終えた後に描く。
+        /// 描く順はシェーダーの Queue(Transparent-100)に任せる。半透明(幻影)の時は Mat.SetTransparent の順のまま。
+        /// </summary>
+        public static void UseGlassQueue(Material m)
+        {
+            if (m == null || m.shader != Shader) return;
+            bool transparent = m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f;
+            if (!transparent) m.renderQueue = -1;
         }
 
         public static void SetLocked(Material m, bool locked)
@@ -47,15 +54,27 @@ namespace JikkoToiro
             if (m != null && m.HasProperty("_Locked")) m.SetFloat("_Locked", locked ? 1f : 0f);
         }
 
-        /// <summary>Unity 標準の Cube なら水晶ブロック、Sphere なら水晶オーブにする。差し替えたら true。</summary>
+        /// <summary>
+        /// Unity 標準の Cube なら水晶ブロック、Sphere なら水晶オーブにする。差し替えたら true。
+        /// 古い水晶モデル(名前が CrystalBlock で始まる別のメッシュ)や、メッシュが見つからない物
+        /// (消したモデルを指していた物。当たり判定の形で決める)も今のモデルにする。
+        /// </summary>
         public static bool SwapMesh(MeshFilter mf, CrystalMeshSet set)
         {
             if (mf == null || set == null) return false;
             var cur = mf.sharedMesh;
-            if (cur == null) return false;
-            Mesh next = null;
-            if (cur.name == "Cube") next = set.Block(BlockIndex(mf.transform.position));
-            else if (cur.name == "Sphere") next = set.orb;
+            bool block, ball;
+            if (cur == null)
+            {
+                block = mf.GetComponent<BoxCollider>() != null;
+                ball = !block && mf.GetComponent<SphereCollider>() != null;
+            }
+            else
+            {
+                block = cur.name == "Cube" || (cur.name.StartsWith("CrystalBlock") && !set.IsCrystal(cur));
+                ball = cur.name == "Sphere" || (cur.name.StartsWith("CrystalOrb") && cur != set.orb);
+            }
+            Mesh next = block ? set.Block(BlockIndex(mf.transform.position)) : ball ? set.orb : null;
             if (next == null || next == cur) return false;
             mf.sharedMesh = next;
             return true;

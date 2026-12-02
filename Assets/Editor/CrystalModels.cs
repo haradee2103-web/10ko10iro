@@ -103,14 +103,18 @@ namespace JikkoToiroEditor
             EditorSceneManager.SaveScene(scene);
         }
 
-        /// <summary>塗れる物のマテリアル(Paint_○○)の「元の箱の辺を光らせる」処理を切り替える。</summary>
+        /// <summary>
+        /// 塗れる物のマテリアル(Paint_○○)の「元の箱の辺を光らせる」処理を切り替え、
+        /// 景色を透かす水晶として不透明な物の後に描く順にする。
+        /// </summary>
         static void SetPaintBox(float v)
         {
             foreach (var guid in AssetDatabase.FindAssets("Paint_ t:Material", new[] { Paintable.PaletteDir }))
             {
                 var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
-                if (m == null || !m.HasProperty("_Box") || Mathf.Approximately(m.GetFloat("_Box"), v)) continue;
+                if (m == null || !m.HasProperty("_Box")) continue;
                 m.SetFloat("_Box", v);
+                CrystalLook.UseGlassQueue(m);
                 EditorUtility.SetDirty(m);
             }
         }
