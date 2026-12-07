@@ -26,7 +26,6 @@ namespace JikkoToiro
 
         Transform goal;
         Texture2D arrowTex;
-        GUIStyle hintStyle, objectiveStyle;
 
         /// <summary>ステージを読み込んだ直後に呼ぶ。info は遊ぶ用に複製したステージの StageInfo(無ければ null)。</summary>
         void BeginGuide(StageInfo info)
@@ -173,59 +172,12 @@ namespace JikkoToiro
         }
 
         // ---------------------------------------------------------------- 描画
-        /// <summary>左上: ステージ名と今の目標。その下に開けたヒント。</summary>
-        void DrawGuidePanel()
-        {
-            if (hintStyle == null)
-            {
-                hintStyle = new GUIStyle(small) { wordWrap = true, richText = true };
-                objectiveStyle = new GUIStyle(small) { fontSize = 19, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip };
-            }
-
-            GUI.Box(new Rect(12, 12, 560, 94), GUIContent.none, box);
-            Swatch(new Rect(22, 22, 14, 40), GemData.ColorOf(Current.paintGem));
-            // β版のステージは題名が「ルビー【燃焼】」、追加ステージは中身の題名なので、色と番号を前に付ける
-            string heading = Current.number <= 1 ? Current.title : $"{GemData.NameOf(Current.paintGem)} {Current.number}　{Current.title}";
-            GUI.Label(new Rect(44, 18, 520, 34), heading, mid);
-
-            // 今の目標(達成したら ✓ を付けて少し見せてから次へ)
-            bool done = objectiveIndex < objectives.Count && objectiveDoneAt >= 0f;
-            string text = objectiveIndex < objectives.Count ? objectives[objectiveIndex].text : FinalObjective;
-            var oc = GUI.color;
-            if (done)
-            {
-                float k = Mathf.Clamp01((Time.time - objectiveDoneAt) / 0.25f);
-                GUI.color = Color.Lerp(Color.white, new Color(0.45f, 1f, 0.55f), k);
-                GUI.Label(new Rect(22, 64, 540, 30), "✓ " + text, objectiveStyle);
-            }
-            else
-            {
-                GUI.color = new Color(1f, 0.92f, 0.6f);
-                GUI.Label(new Rect(22, 64, 540, 30), "目標: " + text, objectiveStyle);
-            }
-            GUI.color = oc;
-
-            // 開けたヒント
-            if (hintLevel <= 0) return;
-            var sb = new System.Text.StringBuilder();
-            for (int i = 0; i < hintLevel; i++)
-            {
-                if (i > 0) sb.Append('\n');
-                sb.Append(hints.Count > 1 ? $"{i + 1}. " : "").Append(hints[i]);
-            }
-            string body = sb.ToString();
-            float bh = hintStyle.CalcHeight(new GUIContent(body), 536f);
-            string head = $"ヒント {hintLevel}/{hints.Count}" + (hintLevel < hints.Count ? "　(H で次のヒント)" : "");
-            GUI.Box(new Rect(12, 112, 560, bh + 44), GUIContent.none, box);
-            GUI.Label(new Rect(22, 116, 540, 26), $"<color=#ffd966>{head}</color>", hintStyle);
-            GUI.Label(new Rect(22, 142, 536, bh + 4), body, hintStyle);
-        }
-
         /// <summary>ゴールが画面の外や背後にある時、画面の端にゴールの方向を指す矢印を出す。</summary>
         void DrawGoalArrow(float w, float h)
         {
             if (goal == null || player.cam == null) return;
             Vector3 sp = player.cam.WorldToScreenPoint(goal.position);
+            sp.x /= uiScale; sp.y /= uiScale; // 画面のピクセル → UI の座標(高さ 1080 基準)
             // 矢印を置ける範囲(下は操作説明の箱にかからないよう広めに空ける)
             const float margin = 56f, bottom = 150f;
             bool behind = sp.z < 0f;
@@ -247,7 +199,7 @@ namespace JikkoToiro
             float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * 4f);
             var oldM = GUI.matrix;
             var oldC = GUI.color;
-            GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, pos);
+            RotateAround(pos, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
             GUI.DrawTexture(new Rect(pos.x - 22, pos.y - 20, 44, 44), arrowTex);
             GUI.color = new Color(gc.r, gc.g, gc.b, pulse);

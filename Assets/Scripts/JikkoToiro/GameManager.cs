@@ -38,6 +38,7 @@ namespace JikkoToiro
 
         string toast = "";
         float toastTimer;
+        float attemptTime; // 今回の挑戦の経過時間(やり直しで 0 に戻る)
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -62,6 +63,30 @@ namespace JikkoToiro
         public int StageCount => UsePlacedStages ? stages.Length : Stages.Count;
         public Gem GemOf(int i) => UsePlacedStages ? stages[i].paintGem : Stages.GemAt(i);
         public int NumberOf(int i) => UsePlacedStages ? stages[i].number : Stages.NumberAt(i);
+
+        int[] displayNumbers;
+        /// <summary>
+        /// 画面に出すステージ番号。色ごとに、設計上の番号(NumberOf)の順に 1 から振り直す。
+        /// 途中の番号が抜けていても(例: 1, 4〜7)、1〜5 のように詰めて表示する。
+        /// </summary>
+        public int DisplayNumberOf(int i)
+        {
+            if (displayNumbers == null || displayNumbers.Length != StageCount)
+            {
+                displayNumbers = new int[StageCount];
+                for (int a = 0; a < StageCount; a++)
+                {
+                    int rank = 1;
+                    for (int b = 0; b < StageCount; b++)
+                    {
+                        if (b == a || GemOf(b) != GemOf(a)) continue;
+                        if (NumberOf(b) < NumberOf(a) || (NumberOf(b) == NumberOf(a) && b < a)) rank++;
+                    }
+                    displayNumbers[a] = rank;
+                }
+            }
+            return i >= 0 && i < displayNumbers.Length ? displayNumbers[i] : 1;
+        }
 
         bool usingExtra;
         /// <summary>いま左クリックで塗る色(2色あるステージでは Q で持ち替える)。</summary>
@@ -110,6 +135,7 @@ namespace JikkoToiro
             }
 
             _ = Juice.I; // 効果音の合成と環境音の再生を始める
+            GameSettings.Load();
             titleScreen = TitleScreen.Create();
             LoadStage(PlayerPrefs.GetInt("jikko_last", 0));
             EnterTitle();
@@ -150,6 +176,7 @@ namespace JikkoToiro
             player.Teleport(spawnPos, spawnYaw);
             usingExtra = false;
             toast = "";
+            attemptTime = 0f;
             BeginGuide(UsePlacedStages ? stageRoot.GetComponent<StageInfo>() : null);
         }
 
@@ -173,6 +200,9 @@ namespace JikkoToiro
         public void StartStage(int index)
         {
             Juice.UiClick();
+            // やり直しでなければ、ステージ開始のカードを出す
+            bool retry = index == stageIndex && (state == State.Playing || state == State.Paused || state == State.Clear);
+            introStart = retry ? -99f : Time.unscaledTime;
             LoadStage(index);
             PlayerPrefs.SetInt("jikko_last", stageIndex);
             SetState(State.Playing);
@@ -190,6 +220,7 @@ namespace JikkoToiro
         {
             if (state != State.Playing) return;
             PlayerPrefs.SetInt($"jikko_clear_{stageIndex}", 1);
+            RecordResult();
             PlayerPrefs.Save();
             clearTime = Time.unscaledTime;
             Juice.StageClear(Current.paintGem, player.cam != null ? player.cam.transform : player.transform);
@@ -253,11 +284,17 @@ namespace JikkoToiro
                         EnterSelect();
                     break;
                 case State.Select:
+                    if (selectSettings)
+                    {
+                        if (kb.escapeKey.wasPressedThisFrame) CloseSelectSettings();
+                        break;
+                    }
                     if (TryStageKey(kb)) break;
                     if (kb.escapeKey.wasPressedThisFrame) EnterTitle();
                     break;
                 case State.Playing:
-                    if (kb.escapeKey.wasPressedThisFrame) SetState(State.Paused);
+                    attemptTime += Time.deltaTime;
+                    if (kb.escapeKey.wasPressedThisFrame) OpenPause();
                     else if (kb.rKey.wasPressedThisFrame) RetryStage();
                     else if (kb.hKey.wasPressedThisFrame) OpenHint();
                     else if (Current.extraGem != Gem.None &&
@@ -275,13 +312,20 @@ namespace JikkoToiro
                     }
                     break;
                 case State.Paused:
-                    if (kb.escapeKey.wasPressedThisFrame) SetState(State.Playing);
+                    if (kb.escapeKey.wasPressedThisFrame) PauseBack();
+                    else if (pausePage == PausePage.Main && kb.rKey.wasPressedThisFrame) RetryStage();
+                    else if (pausePage == PausePage.Main && kb.hKey.wasPressedThisFrame) OpenHint();
                     break;
                 case State.Clear:
+                    if (Time.unscaledTime - clearTime < 0.5f) break; // ゴールした瞬間のキーで飛ばさない
                     if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) StartStage(stageIndex + 1);
+                    else if (kb.rKey.wasPressedThisFrame) RetryStage();
+                    else if (kb.escapeKey.wasPressedThisFrame) EnterSelect();
                     break;
                 case State.AllClear:
+                    if (Time.unscaledTime - clearTime < 0.5f) break;
                     if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) EnterTitle();
+                    else if (kb.escapeKey.wasPressedThisFrame) EnterSelect();
                     break;
             }
         }
@@ -335,31 +379,35 @@ namespace JikkoToiro
             // 再生中にスクリプトを再コンパイルするとステージ情報が失われる。その場合は何も描かない(再生し直せば戻る)
             if (Current == null || player == null) return;
             InitStyles();
-            float w = Screen.width, h = Screen.height;
+            InitUiKit();
+            // 高さ 1080 を基準に描いて、実際の画面に合わせて拡大・縮小する
+            uiScale = Mathf.Max(0.4f, Screen.height / RefHeight);
+            GUI.matrix = Matrix4x4.Scale(new Vector3(uiScale, uiScale, 1f));
+            float w = Screen.width / uiScale, h = Screen.height / uiScale;
 
             switch (state)
             {
                 case State.Title: DrawTitle(w, h); break;
-                case State.Select: DrawSelect(w, h); break;
+                case State.Select:
+                    GUI.enabled = !selectSettings; // 設定を開いている間は後ろのボタンを押せないように
+                    DrawSelect(w, h);
+                    GUI.enabled = true;
+                    if (selectSettings)
+                    {
+                        Bar(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, 0.55f));
+                        DrawSettings(w, h, CloseSelectSettings);
+                    }
+                    break;
                 case State.Playing: DrawHud(w, h); break;
                 case State.Paused: DrawHud(w, h); DrawPause(w, h); break;
                 case State.Clear:
-                {
                     DrawHud(w, h);
-                    float t = Time.unscaledTime - clearTime;
-                    Gem g = Current.paintGem;
-                    Color c = ClearColor(g, t);
-                    DrawClearBanner(w, h, t, "STAGE CLEAR!", c,
-                        $"<color=#{ColorUtility.ToHtmlStringRGB(c)}>{GemData.NameOf(g)} {Current.number}</color> のステージをクリアした！",
-                        "Enter / Space で次のステージへ");
+                    DrawResults(w, h, false);
                     break;
-                }
                 case State.AllClear:
-                {
-                    float t = Time.unscaledTime - clearTime;
-                    DrawClearBanner(w, h, t, "全ステージクリア！", LogoColor(0, t), "十個十色 β版を遊んでくれてありがとう！", "Enter / Space でタイトルへ");
+                    DrawHud(w, h);
+                    DrawResults(w, h, true);
                     break;
-                }
             }
         }
 
@@ -447,7 +495,7 @@ namespace JikkoToiro
         readonly System.Collections.Generic.List<Gem> selectGems = new System.Collections.Generic.List<Gem>();
         readonly System.Collections.Generic.List<int> rowStages = new System.Collections.Generic.List<int>();
 
-        /// <summary>ステージ選択。色ごとに1行、その色のステージ(1, 4〜7)を番号順に並べる。</summary>
+        /// <summary>ステージ選択。色ごとに1行、その色のステージを番号順に並べる(番号は 1 から振り直して表示)。</summary>
         void DrawSelect(float w, float h)
         {
             GUI.Box(new Rect(0, 0, w, h), GUIContent.none, box);
@@ -455,7 +503,7 @@ namespace JikkoToiro
             if (head == null || head.fontSize != headSize)
             {
                 head = new GUIStyle(big) { fontSize = headSize };
-                stageBtn = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(headSize * 0.42f), fontStyle = FontStyle.Bold, richText = true };
+                stageBtn = new GUIStyle(buttonStyle) { fontSize = Mathf.RoundToInt(headSize * 0.42f) };
                 rowLabel = new GUIStyle(small) { fontSize = Mathf.RoundToInt(headSize * 0.38f), wordWrap = false, alignment = TextAnchor.MiddleLeft, richText = true };
             }
             float top = h * 0.03f;
@@ -489,7 +537,7 @@ namespace JikkoToiro
                 {
                     int i = rowStages[k];
                     var r = new Rect(gx + labelW + k * (bw + gap), y + 3, bw, rowH - 6);
-                    string label = IsCleared(i) ? $"{NumberOf(i)} <color=#ffe066>★</color>" : $"{NumberOf(i)}";
+                    string label = IsCleared(i) ? $"{DisplayNumberOf(i)} <color=#ffe066>★</color>" : $"{DisplayNumberOf(i)}";
                     if (GUI.Button(r, label, stageBtn)) StartStage(i);
                 }
             }
@@ -499,62 +547,14 @@ namespace JikkoToiro
                 "R: やり直し　H: ヒント　Esc: ポーズ　Q: 色の持ち替え(2色のステージ)　数字キー 1〜0: 各色の 1 を選ぶ\n" +
                 "※ 色の付いた物は、一度脱色しないと塗り替えられない";
             GUI.Label(new Rect(w * 0.08f, gy + selectGems.Count * rowH + 8f, w * 0.84f, 90), controls, center);
+            if (UiButton(new Rect(w - 24f - 220f, h - 24f - 58f, 220f, 58f), "設定")) selectSettings = true;
         }
 
-        void DrawHud(float w, float h)
+        void CloseSelectSettings()
         {
-            // ステージ名・今の目標・開けたヒント(GameManager.Guide.cs)
-            DrawGuidePanel();
-
-            // 照準(当たった瞬間に広がって色が付く)
-            DrawCrosshair(w / 2f, h / 2f);
-            if (!string.IsNullOrEmpty(player.LookInfo))
-                GUI.Label(new Rect(w / 2 - 200, h / 2 + 16, 400, 28), player.LookInfo, center);
-
-            // 現在のペイント色
-            float bx = w / 2 - 300, by = h - 70;
-            GUI.Box(new Rect(bx, by, 600, 56), GUIContent.none, box);
-            Swatch(new Rect(bx + 10, by + 10, 36, 36), GemData.ColorOf(PaintGem));
-            string bleach = Current.allowBleach ? "右クリック: 脱色" : "脱色ビーム使用不可";
-            GUI.Label(new Rect(bx + 56, by + 14, 540, 30), $"左クリック: {GemData.Label(PaintGem)}を塗る　{bleach}　H: ヒント", small);
-            if (Current.extraGem != Gem.None)
-            {
-                // 2色のステージ: もう一方の色と持ち替えの案内
-                Gem other = PaintGem == Current.paintGem ? Current.extraGem : Current.paintGem;
-                GUI.Box(new Rect(bx, by - 40, 600, 36), GUIContent.none, box);
-                Swatch(new Rect(bx + 14, by - 32, 20, 20), GemData.ColorOf(other));
-                GUI.Label(new Rect(bx + 44, by - 36, 470, 30), $"Q / ホイール: {GemData.Label(other)}に持ち替え", small);
-            }
-            if (Current.paintLimit > 0)
-                GUI.Label(new Rect(bx + 410, by - 26 - (Current.extraGem != Gem.None ? 40 : 0), 190, 26), $"同時に塗れる数: {Current.paintLimit}", small);
-
-            // オパールの今と次
-            Paintable opal = null;
-            float best = 25f;
-            foreach (var p in Paintable.All)
-            {
-                if (p.gem != Gem.Opal) continue;
-                float d = Vector3.Distance(p.transform.position, player.transform.position);
-                if (d < best) { best = d; opal = p; }
-            }
-            if (opal != null)
-            {
-                float ox = w - 340, oy = 12;
-                GUI.Box(new Rect(ox, oy, 328, 92), GUIContent.none, box);
-                Swatch(new Rect(ox + 10, oy + 12, 18, 30), GemData.ColorOf(opal.Effective));
-                GUI.Label(new Rect(ox + 36, oy + 10, 290, 30), $"いま: {GemData.Label(opal.Effective)}", small);
-                Swatch(new Rect(ox + 10, oy + 50, 18, 30), GemData.ColorOf(opal.OpalNextPhase));
-                GUI.Label(new Rect(ox + 36, oy + 50, 290, 30), $"つぎ: {GemData.Label(opal.OpalNextPhase)}  ({opal.OpalPhaseRemaining:0.0}秒)", small);
-            }
-
-            if (toastTimer > 0f && !string.IsNullOrEmpty(toast))
-            {
-                GUI.Box(new Rect(w / 2 - 280, h * 0.68f, 560, 40), GUIContent.none, box);
-                GUI.Label(new Rect(w / 2 - 280, h * 0.68f, 560, 40), toast, center);
-            }
-
-            // ゴールの方向(画面の外・背後にある時だけ)
-            DrawGoalArrow(w, h);
+            GameSettings.Save();
+            selectSettings = false;
+            Juice.UiClick();
         }
 
         void DrawCrosshair(float cx, float cy)
@@ -581,43 +581,12 @@ namespace JikkoToiro
         /// <summary>クリア表示の文字色。そのステージの宝石の色(オパールは虹のように色がめぐる)。</summary>
         static Color ClearColor(Gem g, float t) => g == Gem.Opal ? LogoColor(0, t) : GemData.UiColorOf(g);
 
-        /// <summary>
-        /// クリア表示(全ステージ共通)。帯が開く → 宝石の色の見出しがはずんで出る → 説明がふわっと出る。
-        /// 帯の上下には、その宝石の色の線を引く。
-        /// </summary>
-        void DrawClearBanner(float w, float h, float t, string title, Color accent, string line1, string line2)
-        {
-            float bandH = h * 0.36f, cy = h * 0.475f;
-            float open = Juice.OutCubic(t / 0.25f);
-            float cur = Mathf.Max(6f, bandH * open);
-            float top = cy - cur / 2f;
-            var prev = GUI.color;
-            float a = Mathf.Clamp01(t / 0.12f);
-            GUI.color = new Color(1f, 1f, 1f, a);
-            GUI.Box(new Rect(0, top, w, cur), GUIContent.none, box);
-            // 色がめぐる時も毎フレーム画像を作らないよう、白い線を GUI.color で染める
-            GUI.color = new Color(accent.r, accent.g, accent.b, a);
-            Swatch(new Rect(0, top, w, 4), Color.white);
-            Swatch(new Rect(0, top + cur - 4, w, 4), Color.white);
-            GUI.color = prev;
-
-            // 見出しは帯が開いてから出す(壁の上に文字だけが浮かないように)
-            float bandTop = cy - bandH / 2f;
-            if (t > 0.18f)
-                DrawPopLabel(new Rect(0, bandTop + bandH * 0.08f, w, 90), title, big, Juice.OutBack((t - 0.18f) / 0.35f), accent);
-
-            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((t - 0.45f) / 0.3f));
-            GUI.Label(new Rect(0, bandTop + bandH * 0.52f, w, 40), line1, center);
-            GUI.Label(new Rect(0, bandTop + bandH * 0.70f, w, 40), line2, center);
-            GUI.color = prev;
-        }
-
         /// <summary>scale(0→1、OutBack で少し行き過ぎる)で拡大しながら、縁取りと影付きで文字を出す。</summary>
         static void DrawPopLabel(Rect r, string text, GUIStyle style, float scale, Color tint)
         {
             if (scale <= 0.001f) return;
             var m = GUI.matrix;
-            GUIUtility.ScaleAroundPivot(new Vector2(scale, scale), r.center);
+            ScaleAround(r.center, scale);
             var prevColor = style.normal.textColor;
             // 影
             style.normal.textColor = new Color(0f, 0f, 0f, 0.6f);
@@ -633,14 +602,5 @@ namespace JikkoToiro
             GUI.matrix = m;
         }
 
-        void DrawPause(float w, float h)
-        {
-            GUI.Box(new Rect(0, 0, w, h), GUIContent.none, box);
-            GUI.Label(new Rect(0, h * 0.22f, w, 90), "PAUSE", big);
-            float bw = 280, bh = 50, x = (w - bw) / 2, y = h * 0.42f;
-            if (GUI.Button(new Rect(x, y, bw, bh), "つづける (Esc)")) SetState(State.Playing);
-            if (GUI.Button(new Rect(x, y + 64, bw, bh), "やり直す (R)")) RetryStage();
-            if (GUI.Button(new Rect(x, y + 128, bw, bh), "ステージ選択へ")) EnterSelect();
-        }
     }
 }

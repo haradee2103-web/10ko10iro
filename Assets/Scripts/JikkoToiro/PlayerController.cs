@@ -37,7 +37,6 @@ namespace JikkoToiro
         // カメラ演出(揺れ・反動・歩きの揺れ・着地の沈み込み)
         bool camInit;
         Vector3 camBase;
-        float baseFov;
         float bobPhase, bobAmount;
         bool wasGrounded = true;
         float lastVy;
@@ -86,7 +85,6 @@ namespace JikkoToiro
             {
                 camInit = true;
                 camBase = cam.transform.localPosition;
-                baseFov = cam.fieldOfView;
             }
             // 歩いている時だけ小さく上下に揺れる
             float speed = new Vector2(cc.velocity.x, cc.velocity.z).magnitude;
@@ -97,7 +95,7 @@ namespace JikkoToiro
 
             cam.transform.localPosition = camBase + bob + Juice.CamOffset;
             cam.transform.localRotation = Quaternion.Euler(pitch - Juice.CamPitch, 0f, Juice.CamRoll);
-            cam.fieldOfView = baseFov + Juice.FovAdd;
+            cam.fieldOfView = GameSettings.Fov + Juice.FovAdd; // 視野角は設定画面で変えられる
         }
 
         public void Teleport(Vector3 pos, float yawDeg)
@@ -148,8 +146,10 @@ namespace JikkoToiro
             if (inputEnabled && mouse != null && Cursor.lockState == CursorLockMode.Locked)
             {
                 Vector2 md = mouse.delta.ReadValue();
-                yaw += md.x * mouseSensitivity;
-                pitch = Mathf.Clamp(pitch - md.y * mouseSensitivity, -85f, 85f);
+                float sens = mouseSensitivity * GameSettings.Sensitivity; // 設定画面の感度(倍率)
+                float invert = GameSettings.InvertY ? -1f : 1f;
+                yaw += md.x * sens;
+                pitch = Mathf.Clamp(pitch - md.y * sens * invert, -85f, 85f);
             }
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
 

@@ -28,7 +28,7 @@ namespace JikkoToiro
         public Vector3 spawn = new Vector3(0f, 0.05f, 1f);
         public float spawnYaw;
 
-        [Tooltip("その色の中での番号(β版の10ステージは 1、追加ステージは 4〜7)")]
+        [Tooltip("その色の中での設計上の番号(β版の10ステージは 1、追加ステージは 4〜7)。並び順に使い、画面には色ごとに 1 から振り直した番号が出る")]
         public int number = 1;
 
         [Header("ルール")]
