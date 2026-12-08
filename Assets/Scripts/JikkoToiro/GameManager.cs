@@ -436,7 +436,8 @@ namespace JikkoToiro
             int logoSize = Mathf.RoundToInt(Mathf.Clamp(h * 0.16f, 56f, 200f));
             if (logo == null || logo.fontSize != logoSize)
             {
-                logo = new GUIStyle(GUI.skin.label) { fontSize = logoSize, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                // 漢字のフォントは行の高さより字が上にはみ出すので、切り取らずに描く
+                logo = new GUIStyle(GUI.skin.label) { fontSize = logoSize, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow, wordWrap = false };
                 logoShadow = new GUIStyle(logo);
                 sub = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(logoSize * 0.2f), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
                 prompt = new GUIStyle(sub) { fontSize = Mathf.RoundToInt(logoSize * 0.17f) };
@@ -446,11 +447,12 @@ namespace JikkoToiro
             // ロゴ「十個十色」(1文字ずつ色を変え、少し上下に揺らす)
             float charW = logoSize * 1.05f;
             float lx = (w - charW * LogoChars.Length) / 2f;
-            float ly = h * 0.1f + (1f - fade) * 30f;
+            float ly = h * 0.15f + (1f - fade) * 30f;
             for (int i = 0; i < LogoChars.Length; i++)
             {
                 float bob = Mathf.Sin(t * 1.8f + i * 0.9f) * logoSize * 0.03f;
-                var r = new Rect(lx + i * charW, ly + bob, charW, logoSize * 1.25f);
+                // 字の高さより大きめの枠の真ん中に描く(枠が狭いと字の上が切れる)
+                var r = new Rect(lx + i * charW, ly + bob - logoSize * 0.5f, charW, logoSize * 2.25f);
                 logoShadow.normal.textColor = new Color(0f, 0f, 0f, 0.6f * fade);
                 GUI.Label(new Rect(r.x + logoSize * 0.04f, r.y + logoSize * 0.05f, r.width, r.height), LogoChars[i], logoShadow);
                 Color c = LogoColor(i, t);
