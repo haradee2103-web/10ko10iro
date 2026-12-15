@@ -34,7 +34,7 @@ namespace JikkoToiro
         [Header("ルール")]
         public bool dark;
         public bool allowBleach = true;
-        [Tooltip("同時に塗れる数(0 = 制限なし)")]
+        [Tooltip("同時に塗れる数(0 = 制限なし、-1 = 塗れない)。BeamLimits.cs の表にあるステージは表の値が優先される")]
         public int paintLimit;
         [Tooltip("Q キーで持ち替えられる2つめの色(None = なし)")]
         public Gem extraGem = Gem.None;
@@ -52,7 +52,7 @@ namespace JikkoToiro
             dark = dark,
             allowBleach = allowBleach,
             number = number,
-            paintLimit = paintLimit,
+            paintLimit = Stages.BeamLimitOf(paintGem, number, paintLimit),
             extraGem = extraGem,
         };
 

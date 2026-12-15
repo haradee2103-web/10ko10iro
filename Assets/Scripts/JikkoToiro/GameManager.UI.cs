@@ -192,12 +192,8 @@ namespace JikkoToiro
         /// <summary>見出しの題名。β版のステージは題名が「ルビー【燃焼】」なので「燃焼のきほん」にする。</summary>
         string StageTitle => Current.number <= 1 ? $"{GemData.PowerOf(Current.paintGem)}のきほん" : Current.title;
 
-        int CountPaintedNow(Gem g)
-        {
-            int n = 0;
-            foreach (var p in Paintable.All) if (p.gem == g) n++;
-            return n;
-        }
+        /// <summary>ビーム残(あと何個塗れるか)。上限なしなら -1。</summary>
+        public int BeamsLeft => Current.paintLimit == 0 ? -1 : Mathf.Max(0, Mathf.Max(0, Current.paintLimit) - Paintable.CountByPlayer());
 
         // ---------------------------------------------------------------- HUD
         void DrawHud(float w, float h)
@@ -327,16 +323,28 @@ namespace JikkoToiro
             // 塗る色
             Gem pg = PaintGem;
             Color pc = GemData.UiColorOf(pg);
+            int limit = Current.paintLimit;
+            var prevP = GUI.color;
+            if (limit < 0) GUI.color = new Color(1f, 1f, 1f, 0.45f);
             GemIcon(new Rect(x + 16f, y + 12f, 46f, 58f), GemData.ColorOf(pg));
             GUI.Label(new Rect(x + 74f, y + 10f, cPaint - 84f, 28f), $"<color=#{Hex(pc)}><b>{GemData.Label(pg)}</b></color>", textStyle);
-            float kx = KeyHint(x + 74f, y + 44f, "左クリック", "塗る");
-            if (Current.paintLimit > 0)
+            if (limit < 0)
             {
-                // 同時に塗れる数: 塗っている数だけ埋まった宝石
-                int used = CountPaintedNow(pg);
-                for (int i = 0; i < Current.paintLimit; i++)
-                    GemIcon(new Rect(kx + i * 20f, y + 46f, 16f, 22f), i < used ? GemData.ColorOf(pg) : new Color(1f, 1f, 1f, 0.5f), i >= used);
+                GUI.Label(new Rect(x + 74f, y + 44f, cPaint - 84f, 28f), "このステージは塗れない", smallStyle);
             }
+            else
+            {
+                float kx = KeyHint(x + 74f, y + 44f, "左クリック", "塗る");
+                if (limit > 0)
+                {
+                    // ビーム残: 残っている分は宝石の色、使った分は白抜き
+                    int left = BeamsLeft;
+                    for (int i = 0; i < limit; i++)
+                        GemIcon(new Rect(kx + i * 20f, y + 46f, 16f, 22f), i < left ? GemData.ColorOf(pg) : new Color(1f, 1f, 1f, 0.5f), i >= left);
+                    GUI.Label(new Rect(kx + limit * 20f + 4f, y + 42f, 60f, 28f), left == 0 ? "<color=#ff9a8a>0</color>" : left.ToString(), smallStyle);
+                }
+            }
+            GUI.color = prevP;
             Bar(new Rect(x + cPaint, y + 14f, 1f, bh - 28f), new Color(1f, 1f, 1f, 0.14f));
 
             // 脱色
@@ -393,6 +401,9 @@ namespace JikkoToiro
                 $"<color=#{Hex(uc)}>{StageName(stageIndex)}</color>　{StageTitle}", new GUIStyle(h1Style) { alignment = TextAnchor.MiddleLeft, fontSize = 36 });
             string power = $"<color=#{Hex(uc)}>{GemData.Label(g)}</color>";
             if (Current.extraGem != Gem.None) power += $"　＋　<color=#{Hex(GemData.UiColorOf(Current.extraGem))}>{GemData.Label(Current.extraGem)}</color>";
+            int lim = Current.paintLimit;
+            if (lim > 0) power += $"　　ビーム残 <color=#{Hex(uc)}>{new string('◆', lim)}</color> {lim}";
+            else if (lim < 0) power += "　　<color=#ff9a8a>塗れない(脱色だけ)</color>";
             GUI.Label(new Rect(r.x + 150f, r.y + 110f, r.width - 180f, 30f), "使える色: " + power, textStyle);
             string obj = objectives.Count > 0 ? objectives[0].text : FinalObjective;
             GUI.Label(new Rect(r.x + 150f, r.y + 146f, r.width - 180f, 30f), $"<color=#{Hex(uc)}>◆</color> 目標: {obj}", textStyle);

@@ -10,6 +10,8 @@ namespace JikkoToiro
     public class Paintable : MonoBehaviour
     {
         public Gem gem = Gem.None;
+        /// <summary>プレイヤーのビームで塗られた色か(ビーム残に数える)。ほかの理由で色が変わると外れる。</summary>
+        [System.NonSerialized] public bool byPlayer;
         public bool canPaint = true;
         public bool canBleach = true;
 
@@ -118,6 +120,14 @@ namespace JikkoToiro
 
         public Bounds Bounds => rend != null ? rend.bounds : new Bounds(transform.position, transform.lossyScale);
 
+        /// <summary>プレイヤーが塗った物の数(ビーム残の計算用)。</summary>
+        public static int CountByPlayer()
+        {
+            int n = 0;
+            foreach (var p in All) if (p != null && p.byPlayer && p.gem != Gem.None) n++;
+            return n;
+        }
+
         public void SetGem(Gem g)
         {
             if (!Application.isPlaying)
@@ -128,6 +138,7 @@ namespace JikkoToiro
             }
             Init();
             gem = g;
+            byPlayer = false;
             if (g == Gem.Opal) opalStart = Time.time;
             Refresh(true);
         }

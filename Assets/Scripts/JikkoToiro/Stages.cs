@@ -20,7 +20,7 @@ namespace JikkoToiro
         public bool allowBleach = true;
         /// <summary>その色の中での番号(β版の10ステージは 1、追加ステージは 4〜7)。</summary>
         public int number = 1;
-        /// <summary>同時に塗れる数(0 = 制限なし)。</summary>
+        /// <summary>同時に塗れる数(0 = 制限なし、-1 = 塗れない)。</summary>
         public int paintLimit;
         /// <summary>Q キーで持ち替えられる2つめの色(None = なし)。</summary>
         public Gem extraGem = Gem.None;
@@ -96,21 +96,25 @@ namespace JikkoToiro
                 var def = BuildExtra(GemAt(index), NumberAt(index));
                 def.paintGem = GemAt(index);
                 def.number = NumberAt(index);
+                def.paintLimit = BeamLimitOf(def.paintGem, def.number, def.paintLimit);
                 return def;
             }
+            StageDef b;
             switch (index)
             {
-                case 0: return Ruby();
-                case 1: return Sapphire();
-                case 2: return Emerald();
-                case 3: return Garnet();
-                case 4: return Topaz();
-                case 5: return Amethyst();
-                case 6: return Diamond();
-                case 7: return Onyx();
-                case 8: return Pearl();
-                default: return Opal();
+                case 0: b = Ruby(); break;
+                case 1: b = Sapphire(); break;
+                case 2: b = Emerald(); break;
+                case 3: b = Garnet(); break;
+                case 4: b = Topaz(); break;
+                case 5: b = Amethyst(); break;
+                case 6: b = Diamond(); break;
+                case 7: b = Onyx(); break;
+                case 8: b = Pearl(); break;
+                default: b = Opal(); break;
             }
+            b.paintLimit = BeamLimitOf(b.paintGem, b.number, b.paintLimit);
+            return b;
         }
 
         // ================================================================ 部品ヘルパー

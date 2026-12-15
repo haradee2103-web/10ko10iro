@@ -379,16 +379,17 @@ namespace JikkoToiro
             {
                 if (!target.canPaint) { gm.Toast("これには塗れない"); Juice.Deny(); }
                 else if (target.gem != Gem.None) { gm.Toast("もう色が付いている。先に右クリックで脱色しよう"); Juice.Deny(); }
-                else if (gm.Current.paintLimit > 0 && CountPainted(paintGem) >= gm.Current.paintLimit)
+                else if (gm.Current.paintLimit != 0 && Paintable.CountByPlayer() >= Mathf.Max(0, gm.Current.paintLimit))
                 {
-                    gm.Toast(gm.Current.paintLimit == 1
-                        ? $"{GemData.NameOf(paintGem)}を塗れるのは1つだけ。先に塗った物を脱色しよう"
-                        : $"{GemData.NameOf(paintGem)}を塗れるのは{gm.Current.paintLimit}つまで。どれかを脱色しよう");
+                    if (gm.Current.paintLimit < 0) gm.Toast("このステージでは塗れない。脱色ビームだけで進もう");
+                    else if (!gm.Current.allowBleach) gm.Toast("ビームが残っていない。R でやり直そう");
+                    else gm.Toast("ビームが残っていない。塗った物を脱色すると戻る");
                     Juice.Deny();
                 }
                 else
                 {
                     target.SetGem(paintGem);
+                    target.byPlayer = true;
                     target.Pulse();
                     Juice.PaintHit(hit.point, hit.normal, paintGem);
                 }
@@ -404,12 +405,6 @@ namespace JikkoToiro
             }
         }
 
-        static int CountPainted(Gem g)
-        {
-            int n = 0;
-            foreach (var p in Paintable.All) if (p.gem == g) n++;
-            return n;
-        }
 
         void ShowBeam(Vector3 end, Color c)
         {
