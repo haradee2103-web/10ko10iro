@@ -3,7 +3,7 @@ using UnityEngine;
 namespace JikkoToiro
 {
     /// <summary>
-    /// プレイヤーが変えられる設定(マウス感度・上下反転・視野角・音量・タイム表示・全画面)。PlayerPrefs に保存する。
+    /// プレイヤーが変えられる設定(マウス感度・上下反転・視野角・音量・画面の揺れ・タイム表示・全画面)。PlayerPrefs に保存する。
     /// 値を変えたら Apply() で反映し、設定画面を閉じる時に Save() する。
     /// </summary>
     public static class GameSettings
@@ -18,6 +18,7 @@ namespace JikkoToiro
         public static float SfxVolume = DefaultSfx;           // 0〜1(効果音)
         public static float AmbientVolume = DefaultAmbient;   // 0〜1(環境音)
         public static bool ShowTimer = true;
+        public static float EffectStrength = 1f;               // 0〜1(画面の揺れ・フラッシュ・止め)
 
         static bool loaded;
 
@@ -32,6 +33,7 @@ namespace JikkoToiro
             SfxVolume = PlayerPrefs.GetFloat("jikko_set_sfx", DefaultSfx);
             AmbientVolume = PlayerPrefs.GetFloat("jikko_set_ambient", DefaultAmbient);
             ShowTimer = PlayerPrefs.GetInt("jikko_set_timer", 1) == 1;
+            EffectStrength = PlayerPrefs.GetFloat("jikko_set_effect", 1f);
             Apply();
         }
 
@@ -44,6 +46,7 @@ namespace JikkoToiro
             PlayerPrefs.SetFloat("jikko_set_sfx", SfxVolume);
             PlayerPrefs.SetFloat("jikko_set_ambient", AmbientVolume);
             PlayerPrefs.SetInt("jikko_set_timer", ShowTimer ? 1 : 0);
+            PlayerPrefs.SetFloat("jikko_set_effect", EffectStrength);
             PlayerPrefs.Save();
         }
 
@@ -56,6 +59,7 @@ namespace JikkoToiro
             SfxVolume = DefaultSfx;
             AmbientVolume = DefaultAmbient;
             ShowTimer = true;
+            EffectStrength = 1f;
             Apply();
         }
 

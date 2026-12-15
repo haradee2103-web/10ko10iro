@@ -371,7 +371,7 @@ namespace JikkoToiro
         }
 
         // ---------------------------------------------------------------- ステージ開始カード
-        const float IntroDuration = 3.0f;
+        const float IntroDuration = 2.2f;
         float introStart = -99f;
 
         void DrawIntroCard(float w, float h)
@@ -611,7 +611,7 @@ namespace JikkoToiro
         // ---------------------------------------------------------------- 設定
         void DrawSettings(float w, float h, System.Action back)
         {
-            var r = new Rect(w / 2f - 440f, h / 2f - 360f, 880f, 720f);
+            var r = new Rect(w / 2f - 440f, h / 2f - 390f, 880f, 780f);
             Panel(r);
             GUI.Label(new Rect(r.x, r.y + 18f, r.width, 56f), "設定", h1Style);
             float y = r.y + 96f, lx = r.x + 70f, sx = r.x + 340f, sw = 330f, vx = r.x + 690f;
@@ -641,6 +641,7 @@ namespace JikkoToiro
             SliderRow("全体の音量", ref GameSettings.MasterVolume, 0f, 1f, $"{GameSettings.MasterVolume * 100f:0}%");
             SliderRow("効果音", ref GameSettings.SfxVolume, 0f, 1f, $"{GameSettings.SfxVolume * 100f:0}%");
             SliderRow("環境音", ref GameSettings.AmbientVolume, 0f, 1f, $"{GameSettings.AmbientVolume * 100f:0}%");
+            SliderRow("画面の揺れ・フラッシュ", ref GameSettings.EffectStrength, 0f, 1f, $"{GameSettings.EffectStrength * 100f:0}%");
             ToggleRow("タイムを表示", ref GameSettings.ShowTimer);
             bool full = Screen.fullScreen;
             ToggleRow("全画面", ref full);

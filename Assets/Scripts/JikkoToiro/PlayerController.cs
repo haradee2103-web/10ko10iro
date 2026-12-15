@@ -41,6 +41,20 @@ namespace JikkoToiro
         bool wasGrounded = true;
         float lastVy;
 
+        // 操作の快適さ
+        const float CoyoteTime = 0.12f;      // 足場から落ちた直後でもジャンプできる時間
+        const float JumpBufferTime = 0.12f;  // 着地の少し前に押したジャンプを覚えておく時間
+        const float GroundAccel = 55f;       // 動き出し・止まりの速さ(m/s²)。大きいほどきびきび
+        const float AirAccel = 28f;
+        const float AimAssistRadius = 0.3f;  // ビームの狙い補助(照準のまわりのこの半径にある塗れる物も狙える)
+        float coyoteTimer, jumpBuffer;
+        Vector3 horizVel;
+        // 落ちた時に戻る「安全な足場」(動かない普通の床に少し立っていた場所)
+        Vector3 safePos;
+        float safeYaw, safeStand;
+        bool hasSafe;
+        const float SafeStandTime = 0.3f;
+
         void Awake()
         {
             Instance = this;
@@ -112,6 +126,36 @@ namespace JikkoToiro
             hoverFrame = -10;
             wasGrounded = true;
             lastVy = 0f;
+            horizVel = Vector3.zero;
+            coyoteTimer = jumpBuffer = 0f;
+            safePos = pos;
+            safeYaw = yawDeg;
+            safeStand = 0f;
+            hasSafe = true;
+        }
+
+        /// <summary>落ちた時に戻る場所(直前に立っていた、動かない普通の床)。</summary>
+        public bool TryGetSafePoint(out Vector3 pos, out float yawDeg)
+        {
+            pos = safePos;
+            yawDeg = safeYaw;
+            if (!hasSafe) return false;
+            // 立っていた床が今もあるか(凍らせた足場が溶けた等で消えていたら使わない)
+            Physics.SyncTransforms();
+            return Physics.Raycast(safePos + Vector3.up * 0.3f, Vector3.down, 0.8f, ~0, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>足元が「戻ってきても安全な床」か(動く物・塗れる物・すり抜ける物・危険な物の上は除く)。</summary>
+        bool OnSafeGround()
+        {
+            if (!Physics.Raycast(transform.position + Vector3.up * 0.2f, Vector3.down, out var hit, 0.5f, ~0, QueryTriggerInteraction.Ignore))
+                return false;
+            var c = hit.collider;
+            if (c.attachedRigidbody != null) return false;
+            if (c.GetComponentInParent<Paintable>() != null) return false;
+            if (c.GetComponentInParent<Mover>() != null) return false;
+            if (c.GetComponentInParent<KillZone>() != null) return false;
+            return true;
         }
 
         /// <summary>エメラルドの風から呼ばれる(加速度)。</summary>
@@ -161,9 +205,14 @@ namespace JikkoToiro
             float accelY = gravity + windAccum.y;
             bool grounded = cc.isGrounded;
             if (grounded && vy < 0f && accelY <= 0f) vy = -2f;
-            if (grounded && jump)
+            // ジャンプは少し早めに押しても、足場から落ちた直後に押しても効く
+            if (jump) jumpBuffer = JumpBufferTime;
+            else jumpBuffer = Mathf.Max(0f, jumpBuffer - dt);
+            coyoteTimer = grounded && vy <= 0f ? CoyoteTime : Mathf.Max(0f, coyoteTimer - dt);
+            if (jumpBuffer > 0f && coyoteTimer > 0f)
             {
                 vy = jumpSpeed;
+                jumpBuffer = coyoteTimer = 0f;
                 Juice.Jumped();
             }
             vy += accelY * dt;
@@ -184,7 +233,9 @@ namespace JikkoToiro
             }
             windAccum = Vector3.zero;
 
-            var flags = cc.Move((wish + extVel) * dt + Vector3.up * (vy * dt));
+            // 速さはすぐ最高速にせず、短い時間で寄せる(動き出し・止まりがなめらかになる)
+            horizVel = Vector3.MoveTowards(horizVel, wish, (grounded ? GroundAccel : AirAccel) * dt);
+            var flags = cc.Move((horizVel + extVel) * dt + Vector3.up * (vy * dt));
             if ((flags & CollisionFlags.Above) != 0 && vy > 0f) vy = 0f;
 
             // 着地: 落ちてきた速さに応じて沈み込みと音
@@ -192,6 +243,17 @@ namespace JikkoToiro
             if (groundedNow && !wasGrounded && lastVy < -4f && inputEnabled) Juice.Landed(-lastVy);
             wasGrounded = groundedNow;
             lastVy = vy;
+            if (groundedNow && inputEnabled && OnSafeGround())
+            {
+                safeStand += dt;
+                if (safeStand >= SafeStandTime)
+                {
+                    safePos = transform.position;
+                    safeYaw = yaw;
+                    hasSafe = true;
+                }
+            }
+            else safeStand = 0f;
             ApplyCamera(move, groundedNow, dt);
 
             // ---- ビーム
@@ -249,6 +311,7 @@ namespace JikkoToiro
             Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             var hits = Physics.RaycastAll(ray, beamRange, ~0, QueryTriggerInteraction.Collide);
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            bool any = false;
             foreach (var h in hits)
             {
                 if (h.collider.transform == transform || h.collider.transform.IsChildOf(transform)) continue;
@@ -257,9 +320,26 @@ namespace JikkoToiro
                 if (h.collider.isTrigger && p == null) continue; // 水面・ゴール判定などは素通り
                 result = h;
                 target = p;
+                any = true;
+                break;
+            }
+            if (target != null) return true;
+
+            // 狙い補助: 照準が塗れる物を少し外れていても、まわり(半径 AimAssistRadius)にあれば狙う。
+            // ただし、真っすぐ当たった壁より奥の物は狙わない(壁越しに塗れないように)
+            float limit = any ? result.distance + 0.2f : beamRange;
+            var near = Physics.SphereCastAll(ray, AimAssistRadius, limit, ~0, QueryTriggerInteraction.Collide);
+            Array.Sort(near, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var h in near)
+            {
+                if (h.distance <= 0f) continue; // 最初から重なっている物(位置が取れない)
+                var p = h.collider.GetComponent<Paintable>();
+                if (p == null) continue;
+                result = h;
+                target = p;
                 return true;
             }
-            return false;
+            return any;
         }
 
         void UpdateLook()

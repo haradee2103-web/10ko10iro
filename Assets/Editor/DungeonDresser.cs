@@ -42,6 +42,9 @@ namespace JikkoToiroEditor
         const float OpenRoomHeight = 5f;           // 床から天井まで
         const float OpenPitDepth = 13f;            // 谷底の深さ(落ちてやり直しになる高さ -12m より下)
         const float OpenMargin = 4f;               // 床の端から壁までの余白(風で飛ばされる先も谷間に見えるように)
+        // 天井は床から最低この高さにする。ジャンプの頂点で目の高さは床から約3m(1.6m + 跳ぶ高さ約1.4m)なので、
+        // 天井が壁と同じ3mだと頭が天井を突き抜けて外が見えてしまう
+        const float MinHeadroom = 4f;
 
         class Kit
         {
@@ -433,6 +436,7 @@ namespace JikkoToiroEditor
         {
             var regions = floors.Select(f => f.b).Concat(waters).ToList();
             var list = new List<(Bounds rect, float h)>();
+            var raised = new List<bool>();
             foreach (var r in regions)
             {
                 var weight = new Dictionary<float, float>();
@@ -447,8 +451,36 @@ namespace JikkoToiroEditor
                 float best = weight.OrderByDescending(kv => kv.Value).First().Key;
                 // 床より高い天井だけ(高台の上面と同じ高さの壁しか無い時などは張らない)
                 if (best <= r.max.y + 1.5f) continue;
+                // 低すぎる天井は、ジャンプしても頭が届かない高さまで上げる(低い壁の上は見た目だけの壁でふさがる)
+                bool up = best < r.max.y + MinHeadroom;
+                if (up) best = r.max.y + MinHeadroom;
                 var flat = new Bounds(new Vector3(r.center.x, best, r.center.z), new Vector3(r.size.x, 0f, r.size.z));
                 list.Add((flat, best));
+                raised.Add(up);
+            }
+
+            // 上げた天井とつながっている天井は、まとめていちばん高い天井にそろえる
+            // (高さの違う天井が隣り合うと、段差のすき間から外が見えてしまうため)
+            bool changed = true;
+            while (changed)
+            {
+                changed = false;
+                for (int i = 0; i < list.Count; i++)
+                    for (int j = 0; j < list.Count; j++)
+                    {
+                        if (i == j || !raised[i] || !OverlapXZ(list[i].rect, list[j].rect, 0.3f)) continue;
+                        float top = Mathf.Max(list[i].h, list[j].h);
+                        for (int k = 0; k < 2; k++)
+                        {
+                            int n = k == 0 ? i : j;
+                            if (list[n].h >= top - 0.01f && raised[n]) continue;
+                            var rc = list[n].rect;
+                            rc.center = new Vector3(rc.center.x, top, rc.center.z);
+                            list[n] = (rc, top);
+                            raised[n] = true;
+                            changed = true;
+                        }
+                    }
             }
 
             // 同じ高さで重なる・接する範囲をまとめる
@@ -464,6 +496,7 @@ namespace JikkoToiroEditor
                         u.Encapsulate(list[j].rect);
                         list[i] = (u, list[i].h);
                         list.RemoveAt(j);
+                        raised.RemoveAt(j);
                         merged = true;
                     }
             }

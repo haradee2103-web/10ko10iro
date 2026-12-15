@@ -4,6 +4,8 @@ namespace JikkoToiro
 {
     /// <summary>
     /// 手応え(爽快感)の演出をまとめて受け持つ。ゲーム側は「何が起きたか」を伝えるだけでよい:
+    /// 方針: 演出の量は控えめに。音と小さな粒・照準の反応で手応えを出し、画面の揺れ・フラッシュ・止めは最小限
+    /// (失敗した時は揺らさない)。揺れ・フラッシュ・止めは設定の「画面の揺れ・フラッシュ」の強さを掛ける。
     /// Juice.PaintHit(...) / Juice.Activated(...) / Juice.StageClear(...) など。
     /// カメラの揺れ・反動・ヒットストップ・スローモーション・粒子・画面フラッシュ・効果音をここで鳴らす。
     /// 時間の操作(timeScale)はここだけで行うので、演出同士がぶつからない。
@@ -17,10 +19,10 @@ namespace JikkoToiro
         public float shakeRoll = 0.5f;     // 揺れの最大傾き(度)
         public float shakeDecay = 2.6f;    // 揺れの収まる速さ
         public float recoilDegrees = 0.5f; // 発射時の反動(度)
-        public float fovPunch = 1.5f;      // 着弾時の視野角の広がり(度)
+        public float fovPunch = 0.8f;      // 着弾時の視野角の広がり(度)
         public float landDipScale = 0.4f;  // 着地の沈み込みの強さ(1 = 元の強さ)
         [Header("時間")]
-        public float hitStop = 0.04f;      // 塗れた瞬間に止める時間(秒)
+        public float hitStop = 0.025f;     // 塗れた瞬間に止める時間(秒)。短く、気付かないくらいの「間」にとどめる
         [Header("音")]
         [Range(0f, 1f)] public float sfxVolume = 0.8f;
         [Range(0f, 1f)] public float ambientVolume = 0.25f;
@@ -148,7 +150,7 @@ namespace JikkoToiro
         {
             var j = I;
             float len = Vector3.Distance(from, to);
-            int n = Mathf.Clamp(Mathf.RoundToInt(len * 1.5f), 4, 30);
+            int n = Mathf.Clamp(Mathf.RoundToInt(len * 0.6f), 3, 10);
             for (int i = 0; i < n; i++)
             {
                 Vector3 p = Vector3.Lerp(from, to, Random.value);
@@ -161,14 +163,14 @@ namespace JikkoToiro
         {
             var j = I;
             Color c = GemData.ColorOf(gem);
-            j.Burst(point, normal, c, 26, 6.5f, 0.14f);
-            j.Burst(point, normal, Color.Lerp(c, Color.white, 0.6f), 10, 9f, 0.07f);
-            Fx.Flash(point, c, 2.2f);
-            j.AddTrauma(0.32f);
-            j.fov += j.fovPunch;
+            j.Burst(point, normal, c, 12, 5f, 0.12f);
+            j.Burst(point, normal, Color.Lerp(c, Color.white, 0.6f), 5, 7f, 0.06f);
+            Fx.Flash(point, c, 1.3f);
+            j.AddTrauma(0.12f);
+            j.fov += j.fovPunch * Strength;
             j.cross = 1f;
             CrosshairColor = Color.Lerp(c, Color.white, 0.3f);
-            j.stopTimer = Mathf.Max(j.stopTimer, j.hitStop);
+            j.stopTimer = Mathf.Max(j.stopTimer, j.hitStop * Strength);
             j.Play(Sfx.PaintHit, 0.8f, Random.Range(0.92f, 1.08f));
             j.Play(Sfx.Chime, 0.45f, ChimePitch(gem));
         }
@@ -178,10 +180,10 @@ namespace JikkoToiro
         {
             var j = I;
             // 抜けた色がはじけ飛んで、白い粒が残る
-            j.Burst(point, normal, GemData.ColorOf(removed), 18, 5f, 0.12f);
-            j.Burst(point, normal, Color.white, 14, 3f, 0.1f, -0.2f);
-            Fx.Flash(point, Color.white, 1.8f);
-            j.AddTrauma(0.2f);
+            j.Burst(point, normal, GemData.ColorOf(removed), 9, 4f, 0.11f);
+            j.Burst(point, normal, Color.white, 6, 2.5f, 0.09f, -0.2f);
+            Fx.Flash(point, Color.white, 1.1f);
+            j.AddTrauma(0.08f);
             j.cross = 0.7f;
             CrosshairColor = Color.white;
             j.Play(Sfx.BleachHit, 0.75f, Random.Range(0.95f, 1.05f));
@@ -191,7 +193,6 @@ namespace JikkoToiro
         public static void Deny()
         {
             var j = I;
-            j.AddTrauma(0.12f);
             j.cross = 0.4f;
             CrosshairColor = new Color(1f, 0.35f, 0.35f);
             j.Play(Sfx.Deny, 0.5f, 1f);
@@ -203,8 +204,8 @@ namespace JikkoToiro
             var j = I;
             float near = j.Nearness(pos, 25f);
             if (near <= 0f) return;
-            j.Burst(pos + Vector3.up * 0.3f, Vector3.up, c, 22, 4.5f, 0.12f);
-            j.AddTrauma(0.1f * near);
+            j.Burst(pos + Vector3.up * 0.3f, Vector3.up, c, 10, 3.5f, 0.11f);
+            j.AddTrauma(0.04f * near);
             j.Play(Sfx.Activate, 0.6f * near, 1f);
         }
 
@@ -214,9 +215,9 @@ namespace JikkoToiro
             var j = I;
             float near = j.Nearness(pos, 35f);
             if (near <= 0f) return;
-            j.AddTrauma(0.35f * near);
+            j.AddTrauma(0.12f * near);
             Vector3 foot = pos + Vector3.down * size.y * 0.5f;
-            for (int i = 0; i < 24; i++)
+            for (int i = 0; i < 12; i++)
             {
                 Vector3 p = foot + new Vector3(Random.Range(-0.5f, 0.5f) * size.x, 0.1f, Random.Range(-0.5f, 0.5f) * size.z);
                 j.Emit(p, new Vector3(Random.Range(-1.5f, 1.5f), Random.Range(0.5f, 2f), Random.Range(-1.5f, 1.5f)),
@@ -231,13 +232,13 @@ namespace JikkoToiro
             var j = I;
             float near = j.Nearness(pos, 30f);
             if (near <= 0f) return;
-            for (int i = 0; i < 30; i++)
+            for (int i = 0; i < 16; i++)
             {
                 Vector3 p = pos + Random.insideUnitSphere * size * 0.5f;
                 Color c = Color.Lerp(new Color(1f, 0.35f, 0.05f), new Color(1f, 0.85f, 0.3f), Random.value);
                 j.Emit(p, new Vector3(Random.Range(-1f, 1f), Random.Range(1.5f, 4f), Random.Range(-1f, 1f)), c, Random.Range(0.08f, 0.18f), Random.Range(0.5f, 0.9f), -0.3f);
             }
-            j.AddTrauma(0.15f * near);
+            j.AddTrauma(0.05f * near);
             j.Play(Sfx.Melt, 0.7f * near, Random.Range(0.9f, 1.1f));
         }
 
@@ -249,14 +250,14 @@ namespace JikkoToiro
             var j = I;
             float k = Mathf.InverseLerp(4f, 16f, fallSpeed);
             j.landDip = Mathf.Max(j.landDip, Mathf.Lerp(0.06f, 0.22f, k) * j.landDipScale);
-            if (k > 0.6f) j.AddTrauma(0.15f * k);
+            if (k > 0.8f) j.AddTrauma(0.08f * k);
             j.Play(Sfx.Land, Mathf.Lerp(0.3f, 0.7f, k), Random.Range(0.9f, 1.1f));
         }
 
         public static void Respawned()
         {
             var j = I;
-            j.Flash(new Color(0.05f, 0.05f, 0.1f), 0.8f, 0.5f);
+            j.Flash(new Color(0.05f, 0.05f, 0.1f), 0.5f, 0.3f);
             j.Play(Sfx.Respawn, 0.6f, 1f);
         }
 
@@ -265,16 +266,15 @@ namespace JikkoToiro
         {
             var j = I;
             Color c = GemData.ColorOf(gem);
-            j.Flash(Color.Lerp(c, Color.white, 0.4f), 0.65f, 0.25f);
+            j.Flash(Color.Lerp(c, Color.white, 0.4f), 0.35f, 0.25f);
             j.Play(Sfx.Clear, 0.8f, 1f);
-            j.AddTrauma(0.25f);
-            j.slowScale = 0.3f;
-            j.slowTimer = 0.6f;
+            j.slowScale = 0.5f;
+            j.slowTimer = 0.35f * Strength;
             if (view != null)
             {
                 Vector3 origin = view.position + view.forward * 2.5f + Vector3.down * 1.2f;
                 Color[] cols = { c, Color.white, Color.Lerp(c, new Color(1f, 0.85f, 0.3f), 0.5f) };
-                for (int i = 0; i < 60; i++)
+                for (int i = 0; i < 30; i++)
                 {
                     Vector3 v = (Vector3.up * 2.5f + Random.insideUnitSphere * 1.4f + view.forward * 0.3f).normalized * Random.Range(5f, 9f);
                     j.Emit(origin + Random.insideUnitSphere * 0.4f, v, cols[i % cols.Length], Random.Range(0.08f, 0.16f), Random.Range(1.2f, 1.8f), 0.35f);
@@ -297,12 +297,15 @@ namespace JikkoToiro
             return Mathf.Clamp01(1f - Vector3.Distance(p.transform.position, pos) / range);
         }
 
-        void AddTrauma(float a) => trauma = Mathf.Clamp01(trauma + a);
+        /// <summary>設定の「画面の揺れ・フラッシュ」の強さ(0〜1)。</summary>
+        static float Strength => GameSettings.EffectStrength;
+
+        void AddTrauma(float a) => trauma = Mathf.Clamp01(trauma + a * Strength);
 
         void Flash(Color c, float alpha, float dur)
         {
             flashColor = c;
-            flashAlpha = alpha;
+            flashAlpha = alpha * Strength;
             flashDur = dur;
             flashT = 0f;
         }

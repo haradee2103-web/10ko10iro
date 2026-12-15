@@ -366,6 +366,9 @@ namespace JikkoToiro
                     ice.transform.localScale = new Vector3(3.4f, 0.4f, 3.4f);
                 }
                 var m = Mat.MakeTransparent(new Color(0.75f, 0.92f, 1f, 0.8f), 0.95f);
+                // 水面(半透明・Transparent)と同じ順番だと、カメラが動くたびに前後が入れ替わって点滅する。
+                // 氷は必ず水面の後に描く
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 10;
                 ice.GetComponent<Renderer>().sharedMaterial = m;
                 ice.AddComponent<Meltable>();
                 Fx.Flash(ice.transform.position, new Color(0.7f, 0.9f, 1f), 3f);

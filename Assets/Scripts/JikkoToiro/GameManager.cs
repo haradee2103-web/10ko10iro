@@ -211,7 +211,9 @@ namespace JikkoToiro
         public void Respawn(string message)
         {
             if (state != State.Playing) return;
-            player.Teleport(spawnPos, spawnYaw);
+            // 落ちた時は、ステージの最初ではなく直前に立っていた安全な足場へ戻す(仕掛けの状態はそのまま)
+            if (player.TryGetSafePoint(out var safe, out float yawDeg)) player.Teleport(safe, yawDeg);
+            else player.Teleport(spawnPos, spawnYaw);
             Toast(message);
             Juice.Respawned();
         }
