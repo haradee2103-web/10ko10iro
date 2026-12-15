@@ -22,6 +22,9 @@ namespace JikkoToiro
 
         /// <summary>照準の先にある物の説明(HUD表示用)。</summary>
         public string LookInfo { get; private set; } = "";
+        float fireBlockUntil;
+        /// <summary>しばらくビームを撃たない(ステージ選択のクリックが、そのまま塗りにならないように)。</summary>
+        public void BlockFire(float seconds) => fireBlockUntil = Time.unscaledTime + seconds;
         public Paintable LookTarget { get; private set; }
 
         CharacterController cc;
@@ -258,7 +261,7 @@ namespace JikkoToiro
 
             // ---- ビーム
             UpdateLook();
-            if (inputEnabled && mouse != null && Cursor.lockState == CursorLockMode.Locked)
+            if (inputEnabled && mouse != null && Cursor.lockState == CursorLockMode.Locked && Time.unscaledTime >= fireBlockUntil)
             {
                 if (mouse.leftButton.wasPressedThisFrame) Fire(true);
                 else if (mouse.rightButton.wasPressedThisFrame) Fire(false);

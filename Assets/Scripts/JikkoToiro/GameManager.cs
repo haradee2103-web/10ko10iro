@@ -199,6 +199,7 @@ namespace JikkoToiro
 
         public void StartStage(int index)
         {
+            if (player != null) player.BlockFire(0.25f);
             Juice.UiClick();
             // やり直しでなければ、ステージ開始のカードを出す
             bool retry = index == stageIndex && (state == State.Playing || state == State.Paused || state == State.Clear);
@@ -296,6 +297,7 @@ namespace JikkoToiro
                     break;
                 case State.Playing:
                     attemptTime += Time.deltaTime;
+                    NoteKeyPresses(kb, mouse); // 操作キーの札を、押した時に飛び出させる
                     if (kb.escapeKey.wasPressedThisFrame) OpenPause();
                     else if (kb.rKey.wasPressedThisFrame) RetryStage();
                     else if (kb.hKey.wasPressedThisFrame) OpenHint();

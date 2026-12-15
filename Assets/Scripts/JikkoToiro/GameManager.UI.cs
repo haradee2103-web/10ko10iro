@@ -13,7 +13,7 @@ namespace JikkoToiro
         float uiScale = 1f;
 
         // ---------------------------------------------------------------- 画像とスタイル
-        static Texture2D texPanel, texButton, texButtonHover, texButtonActive, texButtonOn, texKey, texGem, texGemHollow, texWhite;
+        static Texture2D texSink, texRing, texPanel, texButton, texButtonHover, texButtonActive, texButtonOn, texKey, texGem, texGemHollow, texWhite;
         GUIStyle panelStyle, buttonStyle, buttonOnStyle, keyStyle, h1Style, h2Style, textStyle, textCenter, smallStyle, smallRight, valueStyle;
 
         void InitUiKit()
@@ -27,6 +27,8 @@ namespace JikkoToiro
             texButtonOn = MakeRound(48, 10, new Color(0.30f, 0.26f, 0.12f, 0.97f), new Color(1f, 0.85f, 0.4f, 0.9f), 2);
             texKey = MakeRound(32, 7, new Color(1f, 1f, 1f, 0.10f), new Color(1f, 1f, 1f, 0.55f), 2);
             texGem = MakeGem(64, false);
+            texRing = MakeRingTex(96, 3.5f);
+            texSink = MakeRound(32, 8, Color.white, Color.white, 0);
             texGemHollow = MakeGem(64, true);
 
             panelStyle = new GUIStyle { border = new RectOffset(14, 14, 14, 14) };
@@ -86,6 +88,23 @@ namespace JikkoToiro
                     Color c = d > -borderWidth ? border : fill;
                     c.a *= a;
                     px[y * size + x] = c;
+                }
+            t.SetPixels(px);
+            t.Apply();
+            return t;
+        }
+
+        /// <summary>照準の輪(白い細い円)。GUI.color で塗る色に染める。</summary>
+        static Texture2D MakeRingTex(int n, float thick)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color[n * n];
+            float r = n * 0.5f - thick - 1f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = Mathf.Abs(new Vector2(x + 0.5f - n * 0.5f, y + 0.5f - n * 0.5f).magnitude - r);
+                    px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(thick * 0.5f + 0.5f - d));
                 }
             t.SetPixels(px);
             t.Apply();
@@ -196,22 +215,21 @@ namespace JikkoToiro
         public int BeamsLeft => Current.paintLimit == 0 ? -1 : Mathf.Max(0, Mathf.Max(0, Current.paintLimit) - Paintable.CountByPlayer());
 
         // ---------------------------------------------------------------- HUD
+        // 配置(1080 基準): 端から 48px 離す(セーフエリアの内側)。余白は 8 / 16 / 32 の3種類
+        const float Edge = 48f;
+
         void DrawHud(float w, float h)
         {
             DrawStagePanel();
             DrawTimeChip(w);
             DrawOpalPanel(w);
 
-            // 照準(当たった瞬間に広がって色が付く)と、見ている物の状態
+            // 照準: 輪 = 今塗れる色、輪の下の弧 = ビーム残、右 = 狙っている物とボタンの吹き出し
             DrawCrosshair(w / 2f, h / 2f);
-            if (!string.IsNullOrEmpty(player.LookInfo))
-            {
-                float lw = smallStyle.CalcSize(new GUIContent(player.LookInfo)).x + 28f;
-                Panel(new Rect(w / 2f - lw / 2f, h / 2f + 22f, lw, 32f));
-                GUI.Label(new Rect(w / 2f - lw / 2f, h / 2f + 22f, lw, 32f), player.LookInfo, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter });
-            }
+            DrawAimRing(w / 2f, h / 2f);
+            DrawLookPopup(w / 2f, h / 2f);
 
-            DrawBeamBar(w, h);
+            DrawKeyStrip(w, h);
 
             if (toastTimer > 0f && !string.IsNullOrEmpty(toast))
             {
@@ -229,32 +247,31 @@ namespace JikkoToiro
             DrawIntroCard(w, h);
         }
 
-        /// <summary>左上: ステージ名・題名・今の目標。その下に開けたヒント。</summary>
+        /// <summary>左上(視線の入口): 小さくステージ名、大きく今の目標。その下に開けたヒント。</summary>
         void DrawStagePanel()
         {
-            const float x = 24f, y = 24f, pw = 620f, ph = 134f;
+            const float x = Edge, y = 40f, pw = 560f, ph = 84f;
             Gem g = Current.paintGem;
             Color uc = GemData.UiColorOf(g);
             Panel(new Rect(x, y, pw, ph));
-            GemIcon(new Rect(x + 16f, y + 16f, 46f, 56f), GemData.ColorOf(g));
+            Bar(new Rect(x + 10f, y + 14f, 4f, ph - 28f), uc);
             string extra = Current.extraGem != Gem.None ? $"　＋ <color=#{Hex(GemData.UiColorOf(Current.extraGem))}>{GemData.NameOf(Current.extraGem)}</color>" : "";
-            GUI.Label(new Rect(x + 76f, y + 12f, pw - 90f, 26f),
-                $"<color=#{Hex(uc)}><b>{StageName(stageIndex)}</b>　{GemData.Label(g)}</color>{extra}", smallStyle);
-            GUI.Label(new Rect(x + 76f, y + 38f, pw - 90f, 36f), StageTitle, h2Style);
-            Bar(new Rect(x + 16f, y + 86f, pw - 32f, 1f), new Color(1f, 1f, 1f, 0.14f));
+            GUI.Label(new Rect(x + 24f, y + 8f, pw - 40f, 26f),
+                $"<color=#{Hex(uc)}><b>{StageName(stageIndex)}</b></color>　<color=#bbbbbb>{StageTitle}</color>{extra}", smallStyle);
 
             // 今の目標(達成したら ✓ を付けて少し見せてから次へ)
             bool done = objectiveIndex < objectives.Count && objectiveDoneAt >= 0f;
             string text = objectiveIndex < objectives.Count ? objectives[objectiveIndex].text : FinalObjective;
+            var big = new GUIStyle(textStyle) { fontSize = 22, wordWrap = false, clipping = TextClipping.Clip };
             if (done)
             {
                 float k = Mathf.Clamp01((Time.time - objectiveDoneAt) / 0.25f);
                 Color green = Color.Lerp(Color.white, new Color(0.45f, 1f, 0.55f), k);
-                GUI.Label(new Rect(x + 18f, y + 94f, pw - 36f, 30f), $"<color=#{Hex(green)}>✓ {text}</color>", textStyle);
+                GUI.Label(new Rect(x + 24f, y + 38f, pw - 40f, 34f), $"<color=#{Hex(green)}>✓ {text}</color>", big);
             }
             else
             {
-                GUI.Label(new Rect(x + 18f, y + 94f, pw - 36f, 30f), $"<color=#{Hex(uc)}>◆</color> {text}", textStyle);
+                GUI.Label(new Rect(x + 24f, y + 38f, pw - 40f, 34f), $"<color=#{Hex(uc)}>◆</color> {text}", big);
             }
 
             // 開けたヒント
@@ -274,16 +291,16 @@ namespace JikkoToiro
             GUI.Label(new Rect(x + 18f, hy + 38f, pw - 36f, bh + 6f), body, textStyle);
         }
 
-        /// <summary>右上: 経過時間とやり直し回数。</summary>
+        /// <summary>右上: 経過時間とやり直し回数(小さく)。</summary>
         void DrawTimeChip(float w)
         {
             if (!GameSettings.ShowTimer) return;
-            var r = new Rect(w - 24f - 250f, 24f, 250f, 66f);
+            var r = new Rect(w - Edge - 210f, 40f, 210f, 56f);
             Panel(r);
-            GUI.Label(new Rect(r.x + 18f, r.y + 8f, 120f, 22f), "<color=#aaaaaa>TIME</color>", smallStyle);
-            GUI.Label(new Rect(r.x + 16f, r.y + 26f, 140f, 34f), FormatTime(attemptTime), h2Style);
-            GUI.Label(new Rect(r.x + 120f, r.y + 8f, 112f, 22f), "<color=#aaaaaa>やり直し</color>", smallRight);
-            GUI.Label(new Rect(r.x + 120f, r.y + 26f, 112f, 34f), $"{retries}", valueStyle);
+            GUI.Label(new Rect(r.x + 16f, r.y + 4f, 120f, 22f), "<color=#999999>TIME</color>", smallStyle);
+            GUI.Label(new Rect(r.x + 14f, r.y + 20f, 130f, 32f), FormatTime(attemptTime), h2Style);
+            GUI.Label(new Rect(r.x + 100f, r.y + 4f, 94f, 22f), "<color=#999999>やり直し</color>", smallRight);
+            GUI.Label(new Rect(r.x + 100f, r.y + 20f, 94f, 32f), $"{retries}", valueStyle);
         }
 
         /// <summary>オパールの今と次(近くにオパールがある時だけ)。</summary>
@@ -298,8 +315,8 @@ namespace JikkoToiro
                 if (d < best) { best = d; opal = p; }
             }
             if (opal == null) return;
-            float oy = GameSettings.ShowTimer ? 100f : 24f;
-            var r = new Rect(w - 24f - 340f, oy, 340f, 104f);
+            float oy = GameSettings.ShowTimer ? 104f : 40f;
+            var r = new Rect(w - Edge - 340f, oy, 340f, 104f);
             Panel(r);
             GUI.Label(new Rect(r.x + 16f, r.y + 8f, 200f, 22f), "<color=#aaaaaa>オパール</color>", smallStyle);
             GemIcon(new Rect(r.x + 16f, r.y + 34f, 24f, 28f), GemData.ColorOf(opal.Effective));
@@ -312,69 +329,244 @@ namespace JikkoToiro
             Bar(new Rect(r.x + 16f, r.y + r.height - 8f, (r.width - 32f) * k, 3f), GemData.UiColorOf(opal.OpalNextPhase));
         }
 
-        /// <summary>画面下: 塗る色(左クリック)・脱色(右クリック)・よく使うキー。</summary>
-        void DrawBeamBar(float w, float h)
-        {
-            const float bh = 82f, cPaint = 360f, cBleach = 250f, cUtil = 330f;
-            float total = cPaint + cBleach + cUtil;
-            float x = (w - total) / 2f, y = h - 24f - bh;
-            Panel(new Rect(x, y, total, bh));
+        // ---------------------------------------------------------------- 照準のまわり(塗る色・ビーム残・狙っている物)
+        const float RingRadius = 26f, PipRadius = 48f;
+        int lastBeams = -99;
+        float beamChangeTime = -9f;
+        Paintable lastLook;
+        string lastPrompt = "";
+        float lookChangeTime = -9f;
 
-            // 塗る色
+        static float PopIn(float t, float dur = 0.2f) => Mathf.Max(0.05f, t < 0f ? 0f : Juice.OutBack(Mathf.Clamp01(t / dur)));
+        /// <summary>押した時の飛び出し: 1 → 1.3 → 1(0.28 秒)。</summary>
+        static float PopPress(float t) => t < 0f || t > 0.28f ? 1f : 1f + 0.3f * Mathf.Sin(Mathf.PI * t / 0.28f);
+
+        /// <summary>照準の輪(今塗れる色)と、輪の下の弧に並べたビーム残の宝石。</summary>
+        void DrawAimRing(float cx, float cy)
+        {
+            Gem pg = PaintGem;
+            int limit = Current.paintLimit;
+            Color gc = limit < 0 ? new Color(0.6f, 0.6f, 0.6f) : GemData.UiColorOf(pg);
+            float k = Juice.Crosshair;
+            float now = Time.unscaledTime;
+
+            var prevM = GUI.matrix;
+            var prev = GUI.color;
+            ScaleAround(new Vector2(cx, cy), 1f + 0.22f * k + 0.18f * (PopPress(now - KeyPressedAt("LMB")) - 1f));
+            float rr = RingRadius * 96f / (96f - 9f); // テクスチャの円は少し内側にある
+            GUI.color = new Color(0f, 0f, 0f, 0.45f);
+            GUI.DrawTexture(new Rect(cx - rr + 1f, cy - rr + 1f, rr * 2f, rr * 2f), texRing);
+            GUI.color = new Color(gc.r, gc.g, gc.b, 0.92f);
+            GUI.DrawTexture(new Rect(cx - rr, cy - rr, rr * 2f, rr * 2f), texRing);
+            GUI.matrix = prevM;
+
+            if (limit > 0)
+            {
+                int left = BeamsLeft;
+                if (left != lastBeams) { if (lastBeams != -99) beamChangeTime = now; lastBeams = left; }
+                float pop = PopPress(now - beamChangeTime);
+                // 下向き(90°)を中心に、20° おきに並べる
+                for (int i = 0; i < limit; i++)
+                {
+                    float deg = 90f - (i - (limit - 1) * 0.5f) * 24f; // 左から順に並べる
+                    float rad = deg * Mathf.Deg2Rad;
+                    var c = new Vector2(cx + Mathf.Cos(rad) * PipRadius, cy + Mathf.Sin(rad) * PipRadius);
+                    bool full = i < left;
+                    // 今使った(戻った)宝石だけ、少し飛び出す
+                    bool changed = i == left || i == left - 1;
+                    var m0 = GUI.matrix;
+                    if (changed) ScaleAround(c, pop);
+                    // 明るい物の前でも見えるよう、暗い台座を敷く
+                    GUI.color = new Color(0.04f, 0.04f, 0.07f, 0.72f);
+                    GUI.DrawTexture(new Rect(c.x - 13f, c.y - 15f, 26f, 30f), texSink);
+                    GUI.color = Color.white;
+                    GemIcon(new Rect(c.x - 9f, c.y - 11f, 18f, 23f),
+                        full ? GemData.ColorOf(pg) : (left == 0 ? new Color(1f, 0.45f, 0.4f) : new Color(1f, 1f, 1f, 0.7f)), !full);
+                    GUI.matrix = m0;
+                }
+            }
+            GUI.color = prev;
+        }
+
+        /// <summary>照準の右: 狙っている物の名前と、押すボタンの吹き出し(狙った時にぽんと出る)。</summary>
+        void DrawLookPopup(float cx, float cy)
+        {
+            var target = player.LookTarget;
+            string info = player.LookInfo;
+            float now = Time.unscaledTime;
+
+            // 押すボタンを決める
+            string key = "", verb = "";
+            Color verbCol = Color.white;
+            int limit = Current.paintLimit;
+            if (target != null)
+            {
+                if (target.gem == Gem.None && target.canPaint)
+                {
+                    if (limit < 0) { verb = "<color=#ff9a8a>このステージは塗れない</color>"; }
+                    else if (limit > 0 && BeamsLeft == 0) { verb = "<color=#ff9a8a>ビーム残 0(脱色で戻る)</color>"; }
+                    else { key = "左クリック"; verb = $"<color=#{Hex(GemData.UiColorOf(PaintGem))}>{GemData.NameOf(PaintGem)}</color>を塗る"; }
+                }
+                else if (target.gem != Gem.None && target.canBleach && Current.allowBleach)
+                {
+                    key = "右クリック"; verb = "脱色する";
+                }
+            }
+            string prompt = key + verb;
+            if (target != lastLook || prompt != lastPrompt) { lookChangeTime = now; lastLook = target; lastPrompt = prompt; }
+            if (target == null || string.IsNullOrEmpty(info)) return;
+
+            float s = PopIn(now - lookChangeTime);
+            float x = cx + PipRadius + 22f, y = cy - 30f;
+            float infoW = smallStyle.CalcSize(new GUIContent(info)).x;
+            float keyW = string.IsNullOrEmpty(key) ? 0f : Mathf.Max(32f, SinkStyle().CalcSize(new GUIContent(key)).x) + 8f;
+            float verbW = string.IsNullOrEmpty(verb) ? 0f : smallStyle.CalcSize(new GUIContent(verb)).x;
+            float pw = Mathf.Max(infoW, keyW + verbW) + 32f;
+            float ph = string.IsNullOrEmpty(verb) ? 36f : 74f;
+
+            var prevM = GUI.matrix;
+            ScaleAround(new Vector2(x, y + ph * 0.5f), s); // 照準側(左端)から飛び出す
+            Panel(new Rect(x, y, pw, ph));
+            GUI.Label(new Rect(x + 16f, y + 6f, pw - 24f, 24f), info, smallStyle);
+            if (!string.IsNullOrEmpty(verb))
+            {
+                float kx = x + 16f;
+                if (!string.IsNullOrEmpty(key))
+                {
+                    string id = key == "左クリック" ? "LMB" : "RMB";
+                    kx += KeyCapPop(kx, y + 36f, key, id, 26f, key == "左クリック" ? GemData.UiColorOf(PaintGem) : Color.white) + 8f;
+                }
+                GUI.Label(new Rect(kx, y + 38f, pw - (kx - x) - 8f, 26f), verb, smallStyle);
+            }
+            GUI.matrix = prevM;
+        }
+
+        // ---------------------------------------------------------------- 画面下: 操作キー(押すとその札が飛び出す)
+        readonly System.Collections.Generic.Dictionary<string, float> keyPressedAt = new System.Collections.Generic.Dictionary<string, float>();
+
+        float KeyPressedAt(string id) => keyPressedAt.TryGetValue(id, out var t) ? t : -9f;
+
+        readonly System.Collections.Generic.Dictionary<string, bool> keyHeld = new System.Collections.Generic.Dictionary<string, bool>();
+
+        void NoteKey(string id, bool pressedNow, bool held)
+        {
+            if (pressedNow) keyPressedAt[id] = Time.unscaledTime;
+            keyHeld[id] = held;
+        }
+
+        void NoteKeyPresses(UnityEngine.InputSystem.Keyboard kb, UnityEngine.InputSystem.Mouse mouse)
+        {
+            bool locked = Cursor.lockState == CursorLockMode.Locked;
+            if (mouse != null)
+            {
+                NoteKey("LMB", locked && mouse.leftButton.wasPressedThisFrame, locked && mouse.leftButton.isPressed);
+                NoteKey("RMB", locked && mouse.rightButton.wasPressedThisFrame, locked && mouse.rightButton.isPressed);
+            }
+            NoteKey("Space", kb.spaceKey.wasPressedThisFrame, kb.spaceKey.isPressed);
+            NoteKey("Q", kb.qKey.wasPressedThisFrame, kb.qKey.isPressed);
+            NoteKey("H", kb.hKey.wasPressedThisFrame, kb.hKey.isPressed);
+            NoteKey("R", kb.rKey.wasPressedThisFrame, kb.rKey.isPressed);
+            NoteKey("Esc", kb.escapeKey.wasPressedThisFrame, kb.escapeKey.isPressed);
+        }
+
+        // ---- Press Sink ボタン: 青い角丸・白い太字。下に濃い縁があり、押している間は縁の分だけ沈む
+        static readonly Color SinkFace = new Color(0.20f, 0.47f, 0.88f);
+        static readonly Color SinkLip = new Color(0.09f, 0.24f, 0.55f);
+        const float SinkDepth = 4f;
+        GUIStyle sinkStyle;
+
+        GUIStyle SinkStyle()
+        {
+            if (sinkStyle != null) return sinkStyle;
+            sinkStyle = new GUIStyle
+            {
+                border = new RectOffset(9, 9, 9, 9),
+                alignment = TextAnchor.MiddleCenter,
+                fontStyle = FontStyle.Bold,
+                fontSize = 16,
+                padding = new RectOffset(12, 12, 0, 0),
+                richText = true,
+            };
+            sinkStyle.normal.background = texSink;
+            sinkStyle.normal.textColor = Color.white;
+            return sinkStyle;
+        }
+
+        /// <summary>どれだけ沈んでいるか(0〜1)。押している間は 1。短く押しても 0.12 秒は沈んで見せ、離すと 0.08 秒で戻る。</summary>
+        float SinkAmount(string id)
+        {
+            float since = Time.unscaledTime - KeyPressedAt(id);
+            bool held = keyHeld.TryGetValue(id, out var hh) && hh;
+            if (held || since < 0.12f) return 1f;
+            return Mathf.Clamp01(1f - (since - 0.12f) / 0.08f);
+        }
+
+        /// <summary>押すと沈むキーのボタン。描いた幅を返す(高さは height ＋ 縁 4px)。glow は使わない(互換用)。</summary>
+        float KeyCapPop(float x, float y, string label, string id, float height, Color glow)
+        {
+            var st = SinkStyle();
+            float wdt = Mathf.Max(height + 6f, st.CalcSize(new GUIContent(label)).x);
+            float sink = SinkAmount(id) * SinkDepth;
+            var prevBg = GUI.backgroundColor;
+            float a = GUI.color.a;
+            // 縁(押していない時に見える、ボタンの厚み)
+            GUI.backgroundColor = new Color(SinkLip.r, SinkLip.g, SinkLip.b, 1f);
+            GUI.Box(new Rect(x, y + SinkDepth, wdt, height), GUIContent.none, st);
+            // 面(押すと縁の上まで沈む。沈んでいる間は少し暗く)
+            Color face = Color.Lerp(SinkFace, SinkLip, sink / SinkDepth * 0.25f);
+            GUI.backgroundColor = new Color(face.r, face.g, face.b, 1f);
+            GUI.Box(new Rect(x, y + sink, wdt, height), label, st);
+            GUI.backgroundColor = prevBg;
+            return wdt;
+        }
+
+        float KeyHintPop(float x, float y, string label, string id, string text, Color glow, float height = 30f)
+        {
+            x += KeyCapPop(x, y, label, id, height, glow) + 8f;
+            float lw = smallStyle.CalcSize(new GUIContent(text)).x;
+            GUI.Label(new Rect(x, y + (height + SinkDepth - 26f) * 0.5f, lw + 4f, 26f), text, smallStyle);
+            return x + lw + 24f;
+        }
+
+        /// <summary>画面の下端に1列だけ、操作キーを並べる(下中央の足元はなるべく空ける)。</summary>
+        void DrawKeyStrip(float w, float h)
+        {
             Gem pg = PaintGem;
             Color pc = GemData.UiColorOf(pg);
             int limit = Current.paintLimit;
-            var prevP = GUI.color;
-            if (limit < 0) GUI.color = new Color(1f, 1f, 1f, 0.45f);
-            GemIcon(new Rect(x + 16f, y + 12f, 46f, 58f), GemData.ColorOf(pg));
-            GUI.Label(new Rect(x + 74f, y + 10f, cPaint - 84f, 28f), $"<color=#{Hex(pc)}><b>{GemData.Label(pg)}</b></color>", textStyle);
-            if (limit < 0)
+            var items = new System.Collections.Generic.List<(string key, string id, string text, Color glow, bool dim)>
             {
-                GUI.Label(new Rect(x + 74f, y + 44f, cPaint - 84f, 28f), "このステージは塗れない", smallStyle);
-            }
-            else
-            {
-                float kx = KeyHint(x + 74f, y + 44f, "左クリック", "塗る");
-                if (limit > 0)
-                {
-                    // ビーム残: 残っている分は宝石の色、使った分は白抜き
-                    int left = BeamsLeft;
-                    for (int i = 0; i < limit; i++)
-                        GemIcon(new Rect(kx + i * 20f, y + 46f, 16f, 22f), i < left ? GemData.ColorOf(pg) : new Color(1f, 1f, 1f, 0.5f), i >= left);
-                    GUI.Label(new Rect(kx + limit * 20f + 4f, y + 42f, 60f, 28f), left == 0 ? "<color=#ff9a8a>0</color>" : left.ToString(), smallStyle);
-                }
-            }
-            GUI.color = prevP;
-            Bar(new Rect(x + cPaint, y + 14f, 1f, bh - 28f), new Color(1f, 1f, 1f, 0.14f));
-
-            // 脱色
-            float bx = x + cPaint;
-            var prev = GUI.color;
-            if (!Current.allowBleach) GUI.color = new Color(1f, 1f, 1f, 0.45f);
-            GemIcon(new Rect(bx + 16f, y + 12f, 46f, 58f), Color.white, true);
-            GUI.Label(new Rect(bx + 72f, y + 10f, cBleach - 80f, 28f), "<b>脱色ビーム</b>", textStyle);
-            if (Current.allowBleach) KeyHint(bx + 72f, y + 44f, "右クリック", "色を消す");
-            else GUI.Label(new Rect(bx + 72f, y + 44f, cBleach - 80f, 28f), "<color=#ff8888>このステージでは使えない</color>", smallStyle);
-            GUI.color = prev;
-            Bar(new Rect(bx + cBleach, y + 14f, 1f, bh - 28f), new Color(1f, 1f, 1f, 0.14f));
-
-            // よく使うキー
-            float ux = bx + cBleach + 18f;
-            string hintLabel = hints.Count > 0 ? $"ヒント {hintLevel}/{hints.Count}" : "ヒント";
-            float nx = KeyHint(ux, y + 12f, "H", hintLabel);
-            KeyHint(nx, y + 12f, "R", "やり直し");
-            KeyHint(ux, y + 46f, "Esc", "メニュー・設定");
-
-            // 2色のステージ: もう一方の色と持ち替えの案内(塗る色の上に小さな札)
+                ("左クリック", "LMB", limit < 0 ? "塗れない" : $"<color=#{Hex(pc)}>塗る</color>", pc, limit < 0),
+                ("右クリック", "RMB", Current.allowBleach ? "脱色" : "<color=#ff8888>脱色できない</color>", Color.white, !Current.allowBleach),
+            };
             if (Current.extraGem != Gem.None)
             {
                 Gem other = pg == Current.paintGem ? Current.extraGem : Current.paintGem;
-                var tab = new Rect(x, y - 48f, cPaint, 42f);
-                Panel(tab);
-                GemIcon(new Rect(tab.x + 14f, tab.y + 8f, 22f, 26f), GemData.ColorOf(other));
-                float tx = KeyCap(tab.x + 46f, tab.y + 7f, "Q", 28f) + tab.x + 46f + 8f;
-                GUI.Label(new Rect(tx, tab.y + 7f, tab.width - (tx - tab.x) - 8f, 28f),
-                    $"<color=#{Hex(GemData.UiColorOf(other))}>{GemData.Label(other)}</color> に持ち替え", smallStyle);
+                items.Add(("Q", "Q", $"<color=#{Hex(GemData.UiColorOf(other))}>{GemData.NameOf(other)}</color>に持ち替え", GemData.UiColorOf(other), false));
+            }
+            items.Add(("Space", "Space", "ジャンプ", Color.white, false));
+            items.Add(("H", "H", hints.Count > 0 ? $"ヒント {hintLevel}/{hints.Count}" : "ヒント", new Color(1f, 0.85f, 0.4f), false));
+            items.Add(("R", "R", "やり直し", Color.white, false));
+            items.Add(("Esc", "Esc", "メニュー", Color.white, false));
+
+            // 幅を測って中央にそろえる
+            float total = 0f;
+            foreach (var it in items)
+                total += Mathf.Max(36f, SinkStyle().CalcSize(new GUIContent(it.key)).x) + 8f + smallStyle.CalcSize(new GUIContent(it.text)).x + 24f;
+            total += 32f - 24f;
+            const float bh = 50f;
+            float x = (w - total) / 2f, y = h - 32f - bh;
+            var prevC = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, prevC.a * 0.85f);
+            Panel(new Rect(x, y, total, bh));
+            GUI.color = prevC;
+            float cx = x + 16f;
+            foreach (var it in items)
+            {
+                var pc2 = GUI.color;
+                if (it.dim) GUI.color = new Color(1f, 1f, 1f, pc2.a * 0.45f);
+                cx = KeyHintPop(cx, y + 8f, it.key, it.id, it.text, it.glow);
+                GUI.color = pc2;
             }
         }
 
