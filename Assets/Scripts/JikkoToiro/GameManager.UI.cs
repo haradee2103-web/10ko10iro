@@ -229,7 +229,11 @@ namespace JikkoToiro
             DrawAimRing(w / 2f, h / 2f);
             DrawLookPopup(w / 2f, h / 2f);
 
-            DrawKeyStrip(w, h);
+            DrawUtilPanel();
+            DrawEscButton(w);
+            DrawBeamKeys(w, h);
+            DrawMoveKeys(h);
+            DrawJumpKey(w, h);
 
             if (toastTimer > 0f && !string.IsNullOrEmpty(toast))
             {
@@ -284,7 +288,7 @@ namespace JikkoToiro
             }
             string body = sb.ToString();
             float bh = textStyle.CalcHeight(new GUIContent(body), pw - 36f);
-            float hy = y + ph + 10f;
+            float hy = y + ph + 8f + UtilH + 8f; // 目標 → ヒント・やり直し → 開けたヒント
             Panel(new Rect(x, hy, pw, bh + 52f));
             string head = $"ヒント {hintLevel}/{hints.Count}" + (hintLevel < hints.Count ? "　(H で次のヒント)" : "");
             GUI.Label(new Rect(x + 18f, hy + 10f, pw - 36f, 26f), $"<color=#ffd966><b>{head}</b></color>", smallStyle);
@@ -295,7 +299,7 @@ namespace JikkoToiro
         void DrawTimeChip(float w)
         {
             if (!GameSettings.ShowTimer) return;
-            var r = new Rect(w - Edge - 210f, 40f, 210f, 56f);
+            var r = new Rect(EscLeft(w) - 16f - 210f, 40f, 210f, 56f);
             Panel(r);
             GUI.Label(new Rect(r.x + 16f, r.y + 4f, 120f, 22f), "<color=#999999>TIME</color>", smallStyle);
             GUI.Label(new Rect(r.x + 14f, r.y + 20f, 130f, 32f), FormatTime(attemptTime), h2Style);
@@ -463,6 +467,10 @@ namespace JikkoToiro
                 NoteKey("RMB", locked && mouse.rightButton.wasPressedThisFrame, locked && mouse.rightButton.isPressed);
             }
             NoteKey("Space", kb.spaceKey.wasPressedThisFrame, kb.spaceKey.isPressed);
+            NoteKey("W", kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame, kb.wKey.isPressed || kb.upArrowKey.isPressed);
+            NoteKey("A", kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame, kb.aKey.isPressed || kb.leftArrowKey.isPressed);
+            NoteKey("S", kb.sKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame, kb.sKey.isPressed || kb.downArrowKey.isPressed);
+            NoteKey("D", kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame, kb.dKey.isPressed || kb.rightArrowKey.isPressed);
             NoteKey("Q", kb.qKey.wasPressedThisFrame, kb.qKey.isPressed);
             NoteKey("H", kb.hKey.wasPressedThisFrame, kb.hKey.isPressed);
             NoteKey("R", kb.rKey.wasPressedThisFrame, kb.rKey.isPressed);
@@ -528,46 +536,115 @@ namespace JikkoToiro
             return x + lw + 24f;
         }
 
-        /// <summary>画面の下端に1列だけ、操作キーを並べる(下中央の足元はなるべく空ける)。</summary>
-        void DrawKeyStrip(float w, float h)
+        // ---------------------------------------------------------------- 操作キーの配置
+        // 左上: 目標の下にヒント・やり直し / 右上: タイムの右に Esc / 右側: 左クリック・右クリック(・Q) / 左下: 十字の移動キー / 下の中央: ジャンプ
+        const float UtilH = 48f, KeyH = 30f, Bottom = 40f;
+
+        /// <summary>目標の下の別枠: ヒント・やり直し。</summary>
+        void DrawUtilPanel()
+        {
+            string hintText = hints.Count > 0 ? $"ヒント {hintLevel}/{hints.Count}" : "ヒント";
+            float wH = KeyRowWidth("H", hintText), wR = KeyRowWidth("R", "やり直し");
+            float x = Edge, y = 40f + 84f + 8f;
+            Panel(new Rect(x, y, 16f + wH + wR - 24f + 16f, UtilH));
+            float cx = KeyHintPop(x + 16f, y + 7f, "H", "H", hintText, Color.white, KeyH);
+            KeyHintPop(cx, y + 7f, "R", "R", "やり直し", Color.white, KeyH);
+        }
+
+        /// <summary>KeyHintPop で並べた時の幅(次の札までの間隔 24 を含む)。</summary>
+        float KeyRowWidth(string key, string text) =>
+            Mathf.Max(KeyH + 6f, SinkStyle().CalcSize(new GUIContent(key)).x) + 8f + smallStyle.CalcSize(new GUIContent(text)).x + 24f;
+
+        const string EscLabel = "Esc　メニュー";
+        float EscWidth() => Mathf.Max(KeyH + 6f, SinkStyle().CalcSize(new GUIContent(EscLabel)).x);
+        float EscLeft(float w) => w - Edge - EscWidth();
+
+        /// <summary>右上の角: メニューを開く Esc。</summary>
+        void DrawEscButton(float w)
+        {
+            KeyCapPop(EscLeft(w), 40f + 8f, EscLabel, "Esc", 36f, Color.white);
+        }
+
+        /// <summary>右側: 左クリック(塗る)・右クリック(脱色)。2色のステージは Q(持ち替え)も。</summary>
+        void DrawBeamKeys(float w, float h)
         {
             Gem pg = PaintGem;
             Color pc = GemData.UiColorOf(pg);
             int limit = Current.paintLimit;
-            var items = new System.Collections.Generic.List<(string key, string id, string text, Color glow, bool dim)>
+            var rows = new System.Collections.Generic.List<(string key, string id, Color icon, bool hollow, string text, bool dim)>
             {
-                ("左クリック", "LMB", limit < 0 ? "塗れない" : $"<color=#{Hex(pc)}>塗る</color>", pc, limit < 0),
-                ("右クリック", "RMB", Current.allowBleach ? "脱色" : "<color=#ff8888>脱色できない</color>", Color.white, !Current.allowBleach),
+                ("左クリック", "LMB", GemData.ColorOf(pg), false, limit < 0 ? "塗れない" : $"<color=#{Hex(pc)}>塗る</color>", limit < 0),
+                ("右クリック", "RMB", Color.white, true, Current.allowBleach ? "脱色" : "<color=#ff8888>脱色できない</color>", !Current.allowBleach),
             };
             if (Current.extraGem != Gem.None)
             {
                 Gem other = pg == Current.paintGem ? Current.extraGem : Current.paintGem;
-                items.Add(("Q", "Q", $"<color=#{Hex(GemData.UiColorOf(other))}>{GemData.NameOf(other)}</color>に持ち替え", GemData.UiColorOf(other), false));
+                rows.Add(("Q", "Q", GemData.ColorOf(other), false, $"<color=#{Hex(GemData.UiColorOf(other))}>{GemData.NameOf(other)}</color>に持ち替え", false));
             }
-            items.Add(("Space", "Space", "ジャンプ", Color.white, false));
-            items.Add(("H", "H", hints.Count > 0 ? $"ヒント {hintLevel}/{hints.Count}" : "ヒント", new Color(1f, 0.85f, 0.4f), false));
-            items.Add(("R", "R", "やり直し", Color.white, false));
-            items.Add(("Esc", "Esc", "メニュー", Color.white, false));
-
-            // 幅を測って中央にそろえる
-            float total = 0f;
-            foreach (var it in items)
-                total += Mathf.Max(36f, SinkStyle().CalcSize(new GUIContent(it.key)).x) + 8f + smallStyle.CalcSize(new GUIContent(it.text)).x + 24f;
-            total += 32f - 24f;
-            const float bh = 50f;
-            float x = (w - total) / 2f, y = h - 32f - bh;
-            var prevC = GUI.color;
-            GUI.color = new Color(1f, 1f, 1f, prevC.a * 0.85f);
-            Panel(new Rect(x, y, total, bh));
-            GUI.color = prevC;
-            float cx = x + 16f;
-            foreach (var it in items)
+            const float rowH = KeyH + SinkDepth, gap = 12f, pad = 16f, icon = 22f;
+            float keyW = 0f, textW = 0f;
+            foreach (var r in rows)
             {
-                var pc2 = GUI.color;
-                if (it.dim) GUI.color = new Color(1f, 1f, 1f, pc2.a * 0.45f);
-                cx = KeyHintPop(cx, y + 8f, it.key, it.id, it.text, it.glow);
-                GUI.color = pc2;
+                keyW = Mathf.Max(keyW, Mathf.Max(KeyH + 6f, SinkStyle().CalcSize(new GUIContent(r.key)).x));
+                textW = Mathf.Max(textW, smallStyle.CalcSize(new GUIContent(r.text)).x);
             }
+            float pw = pad + keyW + 10f + icon + 8f + textW + pad;
+            float ph = pad + rows.Count * rowH + (rows.Count - 1) * gap + pad;
+            float x = w - Edge - pw, y = h * 0.62f;
+            Panel(new Rect(x, y, pw, ph));
+            float ry = y + pad;
+            foreach (var r in rows)
+            {
+                var prev = GUI.color;
+                if (r.dim) GUI.color = new Color(1f, 1f, 1f, prev.a * 0.45f);
+                // 札は左端をそろえ、幅もそろえる(押すと沈む)
+                KeyCapFixed(x + pad, ry, keyW, r.key, r.id);
+                float ix = x + pad + keyW + 10f;
+                GemIcon(new Rect(ix, ry + (rowH - 26f) * 0.5f, icon, 26f), r.icon, r.hollow);
+                GUI.Label(new Rect(ix + icon + 8f, ry + (rowH - 26f) * 0.5f, textW + 4f, 26f), r.text, smallStyle);
+                GUI.color = prev;
+                ry += rowH + gap;
+            }
+        }
+
+        /// <summary>幅を決めた Press Sink の札(縦横の並びをそろえる時用)。</summary>
+        void KeyCapFixed(float x, float y, float width, string label, string id, float height = KeyH)
+        {
+            var st = SinkStyle();
+            float sink = SinkAmount(id) * SinkDepth;
+            var prevBg = GUI.backgroundColor;
+            GUI.backgroundColor = SinkLip;
+            GUI.Box(new Rect(x, y + SinkDepth, width, height), GUIContent.none, st);
+            Color face = Color.Lerp(SinkFace, SinkLip, sink / SinkDepth * 0.25f);
+            GUI.backgroundColor = face;
+            GUI.Box(new Rect(x, y + sink, width, height), label, st);
+            GUI.backgroundColor = prevBg;
+        }
+
+        /// <summary>左下: 十字に並べた移動キー(W A S D)。真ん中に「移動」。</summary>
+        void DrawMoveKeys(float h)
+        {
+            const float kw = 46f, kh = 34f, gap = 8f, pad = 18f;
+            float cw = kw * 3f + gap * 2f, ch = (kh + SinkDepth) * 3f + gap * 2f;
+            float x = Edge, y = h - Bottom - (ch + pad * 2f);
+            Panel(new Rect(x, y, cw + pad * 2f, ch + pad * 2f));
+            float ox = x + pad, oy = y + pad, rowH = kh + SinkDepth + gap;
+            KeyCapFixed(ox + kw + gap, oy, kw, "W", "W", kh);
+            KeyCapFixed(ox, oy + rowH, kw, "A", "A", kh);
+            KeyCapFixed(ox + (kw + gap) * 2f, oy + rowH, kw, "D", "D", kh);
+            KeyCapFixed(ox + kw + gap, oy + rowH * 2f, kw, "S", "S", kh);
+            GUI.Label(new Rect(ox + kw + gap, oy + rowH, kw, kh + SinkDepth), "<color=#cfd6e4>移動</color>",
+                new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter });
+        }
+
+        /// <summary>下の中央(照準の真下): ジャンプ。</summary>
+        void DrawJumpKey(float w, float h)
+        {
+            float wdt = KeyRowWidth("Space", "ジャンプ") - 24f + 32f;
+            float ph = 54f;
+            float x = (w - wdt) / 2f, y = h - Bottom - ph;
+            Panel(new Rect(x, y, wdt, ph));
+            KeyHintPop(x + 16f, y + (ph - KeyH - SinkDepth) * 0.5f, "Space", "Space", "ジャンプ", Color.white, KeyH);
         }
 
         // ---------------------------------------------------------------- ステージ開始カード
