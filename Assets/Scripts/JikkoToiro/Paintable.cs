@@ -20,6 +20,8 @@ namespace JikkoToiro
         [Header("オニキス(引力) / パール(浄化)")]
         public float onyxRadius = 11f;
         public float onyxAccel = 14f;
+        [Tooltip("引き寄せる元のすぐ近く(この距離以内)では力を弱める。張り付いて動かなくなるのを防ぎ、2か所から引くと真ん中で止まる")]
+        public float onyxFalloff = 1.5f;
         public float pearlRadius = 9f;
         [Tooltip("オニキス: 上下にも引き寄せる(箱を空中に引き上げる)")]
         public bool onyx3D;
@@ -181,6 +183,19 @@ namespace JikkoToiro
             {
                 pulse = Mathf.Max(0f, pulse - Time.unscaledDeltaTime / 0.35f);
                 Mat.SetEmission(mat, Color.Lerp(baseEmission, Color.white * 1.2f, pulse * pulse));
+            }
+        }
+
+        /// <summary>
+        /// 物(Rigidbody)にかける力は、物理の計算の刻み(FixedUpdate)ごとにかける。
+        /// Update でかけると、画面の更新の速さ(fps)で力の強さが変わってしまう(30fps だと約6割しか効かない)。
+        /// </summary>
+        void FixedUpdate()
+        {
+            switch (Effective)
+            {
+                case Gem.Emerald: TickWindBodies(); break;
+                case Gem.Onyx: TickPull(); break;
             }
         }
 
@@ -398,8 +413,7 @@ namespace JikkoToiro
             switch (Effective)
             {
                 case Gem.Ruby: TickBurn(); break;
-                case Gem.Emerald: TickWind(); break;
-                case Gem.Onyx: TickPull(); break;
+                case Gem.Emerald: TickWind(); break; // プレイヤーへの風だけ(物への力は FixedUpdate)
                 case Gem.Pearl: TickPurify(); break;
             }
 
@@ -444,8 +458,14 @@ namespace JikkoToiro
                 if (hover && up.y > 0.9f) player.Hover(baseC.y + windLength - 0.9f);
                 else player.AddWind(up * windAccel);
             }
+        }
 
-            // 軽い物を浮かせる・押し流す
+        /// <summary>風で軽い物を浮かせる・押し流す(FixedUpdate から呼ぶ)。</summary>
+        void TickWindBodies()
+        {
+            Vector3 up = transform.up;
+            Vector3 half = transform.lossyScale * 0.5f;
+            Vector3 baseC = transform.position + up * half.y;
             Vector3 center = baseC + up * windLength * 0.5f;
             var hits = Physics.OverlapBox(center, new Vector3(half.x, windLength * 0.5f, half.z), transform.rotation);
             foreach (var h in hits)
@@ -468,8 +488,12 @@ namespace JikkoToiro
                 if (p != null && p.Effective == Gem.Garnet) continue; // 重すぎて動かない
                 Vector3 d = c - r.position;
                 if (!onyx3D) d.y = 0f;
-                if (d.magnitude < 0.2f) continue;
-                r.AddForce(d.normalized * onyxAccel, ForceMode.Acceleration);
+                float dist = d.magnitude;
+                if (dist < 0.2f) continue;
+                // 近くでは力を弱める: 片方の板に張り付きかけても反対側の板が勝ち、どちらから塗っても真ん中で止まる
+                float k = onyxFalloff > 0.01f ? Mathf.Clamp01(dist / onyxFalloff) : 1f;
+                r.AddForce(d / dist * onyxAccel * k, ForceMode.Acceleration);
+                OnyxPulled.Mark(r); // 引かれている間は滑りやすく(壁や床に押し付けられても止まらないように)
             }
         }
 

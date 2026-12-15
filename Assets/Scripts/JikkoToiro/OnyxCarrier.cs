@@ -27,8 +27,11 @@ namespace JikkoToiro
                 {
                     var r = h.attachedRigidbody;
                     if (r == null || r.isKinematic || carried.Contains(r) || r.GetComponent<Stacked>() != null) continue;
+                    // 補間が残っていると、親(動く床)と一緒に動けず少しずつ置いていかれる(降ろし場に届かない)
+                    r.interpolation = RigidbodyInterpolation.None;
+                    var pp = r.GetComponent<Paintable>();
+                    if (pp != null) pp.Pin(); // 速度を 0 にしてから止める(止めた後に速度を触ると警告が出る)
                     r.isKinematic = true;
-                    r.GetComponent<Paintable>()?.Pin();
                     r.transform.SetParent(transform, true);
                     carried.Add(r);
                     Juice.Activated(r.position, new Color(0.5f, 0.3f, 0.7f));

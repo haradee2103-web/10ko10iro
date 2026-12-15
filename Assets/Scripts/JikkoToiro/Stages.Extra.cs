@@ -993,7 +993,8 @@ namespace JikkoToiro
             Floor(-6, 6, -1, 10);
             Ledge(-1.25f, 1.25f, 10, 15, 0f, -2f);
             Floor(-1.25f, 1.25f, 15, 19.6f, -1.9f);
-            Ledge(-1.25f, 1.25f, 19.6f, 26, 0f, -2f);
+            // 向こう岸は 10cm だけ高く: 滑ってきた石の箱が縁に乗り上げず、壁に当たって穴に落ちる
+            Ledge(-1.25f, 1.25f, 19.6f, 26, 0.1f, -2f);
             Wall(-7, -6, -2, 11, 4);
             Wall(6, 7, -2, 11, 4);
             Wall(-6, 6, -2, -1, 4);
@@ -1058,7 +1059,8 @@ namespace JikkoToiro
             w.name = "OnyxBoard";
             w.onyxRadius = 7.5f;
 
-            MetalCrate(new Vector3(1, -2, 14), 1f, 4f);
+            // 右のくぼみのほぼ正面に置く(手前の仕切りの角に引っ掛からないように)
+            MetalCrate(new Vector3(3, -2, 13), 1f, 4f);
             Crate(new Vector3(-3, -2, 15), 1f);
             Crate(new Vector3(-5, -2, 17), 1f);
             Crate(new Vector3(6, -2, 9), 1f);
