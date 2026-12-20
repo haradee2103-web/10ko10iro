@@ -3,7 +3,8 @@ using UnityEngine;
 namespace JikkoToiro
 {
     /// <summary>
-    /// ゲーム中の UI(IMGUI): HUD・ステージ開始カード・結果画面・ポーズメニュー・操作説明・設定画面。
+    /// ゲーム中の UI(IMGUI): ステージ開始カード・ゴールの矢印・結果画面・ポーズメニュー・操作説明・設定画面。
+    /// (プレイ中の HUD は uGUI に移した: GameManager.Hud.cs。下の Draw〇〇 の HUD 部品は今は呼んでいない)
     /// 画面の高さ 1080 を基準に描き、GUI.matrix で実際の解像度に拡大・縮小する(unityroom の小さい画面でも同じ見た目)。
     /// 見た目は「宝石」でそろえる: 角の丸い暗いパネル、宝石の形のアイコン、宝石の色の差し色。
     /// </summary>
@@ -13,7 +14,7 @@ namespace JikkoToiro
         float uiScale = 1f;
 
         // ---------------------------------------------------------------- 画像とスタイル
-        static Texture2D texSink, texRing, texPanel, texButton, texButtonHover, texButtonActive, texButtonOn, texKey, texGem, texGemHollow, texWhite;
+        static Texture2D texSink, texRing, texPanel, texButton, texButtonHover, texButtonActive, texButtonOn, texKey, texGem, texGemHollow, texGemOver, texGemHollowOver, texWhite;
         GUIStyle panelStyle, buttonStyle, buttonOnStyle, keyStyle, h1Style, h2Style, textStyle, textCenter, smallStyle, smallRight, valueStyle;
 
         void InitUiKit()
@@ -30,6 +31,8 @@ namespace JikkoToiro
             texRing = MakeRingTex(96, 3.5f);
             texSink = MakeRound(32, 8, Color.white, Color.white, 0);
             texGemHollow = MakeGem(64, true);
+            texGemOver = GemIconArt.Overlay(96, false);
+            texGemHollowOver = GemIconArt.Overlay(96, true);
 
             panelStyle = new GUIStyle { border = new RectOffset(14, 14, 14, 14) };
             panelStyle.normal.background = texPanel;
@@ -111,41 +114,8 @@ namespace JikkoToiro
             return t;
         }
 
-        /// <summary>宝石の形のアイコン(縦長のひし形に、カット面の明暗を付けた白い画像)。GUI.color で宝石の色に染める。</summary>
-        static Texture2D MakeGem(int n, bool hollow)
-        {
-            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            var px = new Color[n * n];
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float fx = (x + 0.5f) / n * 2f - 1f, fy = (y + 0.5f) / n * 2f - 1f; // fy: 上が +
-                    float r = Mathf.Abs(fx) / 0.72f + Mathf.Abs(fy);
-                    float a = Mathf.Clamp01((1f - r) * n * 0.35f);
-                    if (a <= 0f) { px[y * n + x] = Color.clear; continue; }
-                    float v;
-                    if (hollow)
-                    {
-                        // 縁だけ(脱色ビーム = 色の無い宝石)
-                        float inner = Mathf.Clamp01((r - 0.72f) * n * 0.35f);
-                        v = 1f;
-                        a *= inner;
-                    }
-                    else
-                    {
-                        // 上半分は明るく、左右で明暗を分け、中央に小さな面(テーブル)
-                        bool table = Mathf.Abs(fx) / 0.72f + Mathf.Abs(fy - 0.15f) < 0.38f;
-                        v = fy > 0f ? (fx < 0f ? 1.0f : 0.86f) : (fx < 0f ? 0.70f : 0.56f);
-                        if (table) v = 1.0f;
-                        float rim = Mathf.Clamp01((r - 0.86f) * 8f);
-                        v = Mathf.Lerp(v, 0.45f, rim);
-                    }
-                    px[y * n + x] = new Color(v, v, v, a);
-                }
-            t.SetPixels(px);
-            t.Apply();
-            return t;
-        }
+        /// <summary>宝石の形のアイコン(カット面の白黒。GUI.color で宝石の色に染める)。金の縁と光は texGemOver を重ねる。GemIconArt.cs</summary>
+        static Texture2D MakeGem(int n, bool hollow) => GemIconArt.Body(Mathf.Max(n, 96), hollow);
 
         // ---------------------------------------------------------------- 部品
         void Panel(Rect r) => GUI.Box(r, GUIContent.none, panelStyle);
@@ -163,6 +133,9 @@ namespace JikkoToiro
             var prev = GUI.color;
             GUI.color = new Color(c.r, c.g, c.b, prev.a);
             GUI.DrawTexture(r, hollow ? texGemHollow : texGem, ScaleMode.ScaleToFit);
+            // 金の縁と光は染めずに重ねる
+            GUI.color = new Color(1f, 1f, 1f, prev.a);
+            GUI.DrawTexture(r, hollow ? texGemHollowOver : texGemOver, ScaleMode.ScaleToFit);
             GUI.color = prev;
         }
 
@@ -220,33 +193,7 @@ namespace JikkoToiro
 
         void DrawHud(float w, float h)
         {
-            DrawStagePanel();
-            DrawTimeChip(w);
-            DrawOpalPanel(w);
-
-            // 照準: 輪 = 今塗れる色、輪の下の弧 = ビーム残、右 = 狙っている物とボタンの吹き出し
-            DrawCrosshair(w / 2f, h / 2f);
-            DrawAimRing(w / 2f, h / 2f);
-            DrawLookPopup(w / 2f, h / 2f);
-
-            DrawUtilPanel();
-            DrawEscButton(w);
-            DrawBeamKeys(w, h);
-            DrawMoveKeys(h);
-            DrawJumpKey(w, h);
-
-            if (toastTimer > 0f && !string.IsNullOrEmpty(toast))
-            {
-                float a = Mathf.Clamp01(toastTimer / 0.3f);
-                var prev = GUI.color;
-                GUI.color = new Color(1f, 1f, 1f, a);
-                var r = new Rect(w / 2f - 330f, h * 0.66f, 660f, 54f);
-                Panel(r);
-                Bar(new Rect(r.x + 10f, r.y + 12f, 4f, r.height - 24f), GemData.UiColorOf(PaintGem));
-                GUI.Label(new Rect(r.x + 20f, r.y, r.width - 30f, r.height), toast, textCenter);
-                GUI.color = prev;
-            }
-
+            // 目標・タイム・照準・操作キー・お知らせは uGUI(GameManager.Hud.cs)。ここではまだ IMGUI の物だけを描く
             DrawGoalArrow(w, h);
             DrawIntroCard(w, h);
         }

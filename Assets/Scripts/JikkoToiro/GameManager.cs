@@ -267,6 +267,7 @@ namespace JikkoToiro
 
         void Update()
         {
+            UpdateHud(); // プレイ中の HUD(uGUI)
             if (Current == null || player == null) return;
             PowerSystem.Tick();
             if (toastTimer > 0f) toastTimer -= Time.unscaledDeltaTime;
