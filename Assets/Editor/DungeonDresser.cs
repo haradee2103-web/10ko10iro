@@ -29,6 +29,13 @@ namespace JikkoToiroEditor
         const string FloorMatPath = "Assets/Materials/Stage/DungeonFloor.mat";
         const string FloorAlbedoPath = "Assets/Textures/Stage/DungeonFloor_Albedo.png";
         const string FloorNormalPath = "Assets/Textures/Stage/DungeonFloor_Normal.png";
+        // 洞窟の天井(4m 四方の岩のタイル。でこぼこと小さなつらら石。模様は 4m ごとにつながるので回さずに並べる)。
+        // Tools/Procedural/make_cave_ceiling.py で作る。無ければ従来どおり床タイルを上下逆さにして使う
+        const string CaveCeilingA = "Assets/Models/CaveCeiling_A.obj";
+        const string CaveCeilingB = "Assets/Models/CaveCeiling_B.obj";
+        const string CaveMatPath = "Assets/Materials/Stage/CaveCeiling.mat";
+        const string CaveAlbedoPath = "Assets/Textures/Stage/CaveCeiling_Albedo.png";
+        const string CaveNormalPath = "Assets/Textures/Stage/CaveCeiling_Normal.png";
 
         // 床として覆う箱(高台・橋板・水底も含む)。色の付く仕掛け(Paintable)が付いた物は対象外
         const string BedPrefix = "WaterBed";
@@ -50,6 +57,8 @@ namespace JikkoToiroEditor
         {
             public GameObject ground, wall, column, torch, wallDecor, grate;
             public Material floorMat; // 床の石畳。無ければ従来どおり Ground_01 を床にも使う
+            public GameObject caveA, caveB; // 洞窟の天井タイル(2種類。つらら石の位置だけ違う)
+            public Material caveMat;
             public Mesh quad;
             public float groundTile; // 床タイル1枚の元の幅(m)
             public GameObject[] clutter;
@@ -132,6 +141,9 @@ namespace JikkoToiroEditor
                 ground = ground,
                 groundTile = groundTile,
                 floorMat = LoadFloorMaterial(),
+                caveA = AssetDatabase.LoadAssetAtPath<GameObject>(CaveCeilingA),
+                caveB = AssetDatabase.LoadAssetAtPath<GameObject>(CaveCeilingB),
+                caveMat = LoadMaterial(CaveMatPath, CaveAlbedoPath, CaveNormalPath, 0.12f),
                 quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx"),
                 grate = P("Ground_03"),
                 wall = P("Wall_27"),
@@ -518,7 +530,15 @@ namespace JikkoToiroEditor
                 for (int j = 0; j < nz; j++)
                 {
                     var target = new Bounds(new Vector3(rect.min.x + (i + 0.5f) * cx, bottom, rect.min.z + (j + 0.5f) * cz), new Vector3(cx, 0f, cz));
-                    var go = Fit(kit.ground, parent, Quaternion.Euler(0f, ((i + j * 3) % 4) * 90f, 180f), target, VAlign.Bottom);
+                    GameObject go;
+                    if (kit.caveA != null && kit.caveMat != null)
+                    {
+                        // 洞窟の岩の天井: 上の面を天井の高さにそろえ、岩は下へ垂れ下がる(回すと模様がつながらないので回さない)
+                        var cave = kit.caveB != null && (i * 7 + j * 3) % 2 == 1 ? kit.caveB : kit.caveA;
+                        go = Fit(cave, parent, Quaternion.identity, target, VAlign.Top);
+                        foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = kit.caveMat;
+                    }
+                    else go = Fit(kit.ground, parent, Quaternion.Euler(0f, ((i + j * 3) % 4) * 90f, 180f), target, VAlign.Bottom);
                     // 天井は影を落とさない(日光を遮ると部屋の中が真っ暗になり、謎解きが見えなくなる)
                     foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -570,6 +590,41 @@ namespace JikkoToiroEditor
             r.sharedMaterial = kit.floorMat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = true;
+        }
+
+        /// <summary>色と凹凸のテクスチャから、URP Lit のマテリアルを用意する(無ければ作る)。テクスチャが無い時は null。</summary>
+        static Material LoadMaterial(string matPath, string albedoPath, string normalPath, float smoothness)
+        {
+            var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath);
+            if (albedo == null) return null;
+            var ni = AssetImporter.GetAtPath(normalPath) as TextureImporter;
+            if (ni != null && ni.textureType != TextureImporterType.NormalMap)
+            {
+                ni.textureType = TextureImporterType.NormalMap;
+                ni.SaveAndReimport();
+            }
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) return null;
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+            mat.SetTexture("_BaseMap", albedo);
+            mat.SetColor("_BaseColor", Color.white);
+            if (normal != null)
+            {
+                mat.SetTexture("_BumpMap", normal);
+                mat.SetFloat("_BumpScale", 1f);
+                mat.EnableKeyword("_NORMALMAP");
+            }
+            mat.SetFloat("_Metallic", 0f);
+            mat.SetFloat("_Smoothness", smoothness);
+            EditorUtility.SetDirty(mat);
+            AssetDatabase.SaveAssetIfDirty(mat);
+            return mat;
         }
 
         /// <summary>床の石畳マテリアルを用意する(無ければ作る)。テクスチャが無い時は null。</summary>

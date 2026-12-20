@@ -65,6 +65,8 @@ namespace JikkoToiro
         GameObject windVis;
         GemMarker marker;
         PhantomFx phantomFx;
+        PowerFx powerFx;   // 力(現象)の見た目: 炎・冷気・風の筋など(PowerFx.cs)
+        Gem powerFxGem;
         Gem markerGem;
         Color baseEmission;
         float pulse; // 1→0。塗った/脱色した瞬間に白く光らせる
@@ -116,6 +118,7 @@ namespace JikkoToiro
             if (ring != null) Destroy(ring);
             if (marker != null) Destroy(marker.gameObject);
             marker = null;
+            if (powerFx != null) { powerFx.Release(); powerFx = null; }
         }
 
         public Bounds Bounds => rend != null ? rend.bounds : new Bounds(transform.position, transform.lossyScale);
@@ -314,6 +317,11 @@ namespace JikkoToiro
                 markerGem = e;
                 if (e != Gem.None && isActiveAndEnabled) marker = GemMarker.Create(this, e);
             }
+
+            // 力(現象)の見た目: 炎・冷気・風の筋・火花など。灯り(Glow)を作った後に付ける(ルビーの灯りをちらつかせる)
+            if (powerFx != null && powerFxGem != e) { powerFx.Release(); powerFx = null; }
+            if (powerFx == null && e != Gem.None && isActiveAndEnabled) powerFx = PowerFx.Create(this, e);
+            powerFxGem = e;
         }
 
         /// <summary>
@@ -398,6 +406,8 @@ namespace JikkoToiro
                 ice.GetComponent<Renderer>().sharedMaterial = m;
                 ice.AddComponent<Meltable>();
                 Fx.Flash(ice.transform.position, new Color(0.7f, 0.9f, 1f), 3f);
+                PowerFx.Freeze(ice.GetComponent<Renderer>().bounds); // 冷気・氷のかけら・きらめき
+                ice.AddComponent<GrowIn>();                           // 氷が水面からせり上がる
                 break;
             }
         }
@@ -414,7 +424,7 @@ namespace JikkoToiro
             windVis.transform.position = transform.position + transform.up * (half.y + windLength * 0.5f);
             windVis.transform.localScale = new Vector3(transform.lossyScale.x, windLength, transform.lossyScale.z);
             var c = GemData.ColorOf(Gem.Emerald);
-            c.a = 0.12f;
+            c.a = 0.07f; // 中を吹き上がる光の筋(PowerFx)が主役なので、柱はうすく
             windVis.GetComponent<Renderer>().sharedMaterial = Mat.MakeUnlit(c, true);
         }
 

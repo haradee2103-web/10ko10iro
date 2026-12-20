@@ -227,7 +227,7 @@ namespace JikkoToiro
         }
 
         /// <summary>ルビーで氷・木が溶けた/燃えた。</summary>
-        public static void Melted(Vector3 pos, float size)
+        public static void Melted(Vector3 pos, float size, bool ice = false)
         {
             var j = I;
             float near = j.Nearness(pos, 30f);
@@ -235,7 +235,8 @@ namespace JikkoToiro
             for (int i = 0; i < 16; i++)
             {
                 Vector3 p = pos + Random.insideUnitSphere * size * 0.5f;
-                Color c = Color.Lerp(new Color(1f, 0.35f, 0.05f), new Color(1f, 0.85f, 0.3f), Random.value);
+                Color c = ice ? Color.Lerp(new Color(0.6f, 0.85f, 1f), Color.white, Random.value) // 氷: 水色〜白の粒
+                              : Color.Lerp(new Color(1f, 0.35f, 0.05f), new Color(1f, 0.85f, 0.3f), Random.value);
                 j.Emit(p, new Vector3(Random.Range(-1f, 1f), Random.Range(1.5f, 4f), Random.Range(-1f, 1f)), c, Random.Range(0.08f, 0.18f), Random.Range(0.5f, 0.9f), -0.3f);
             }
             j.AddTrauma(0.05f * near);
