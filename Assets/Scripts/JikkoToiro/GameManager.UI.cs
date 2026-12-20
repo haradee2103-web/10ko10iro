@@ -14,8 +14,8 @@ namespace JikkoToiro
         float uiScale = 1f;
 
         // ---------------------------------------------------------------- 画像とスタイル
-        static Texture2D texSink, texRing, texPanel, texButton, texButtonHover, texButtonActive, texButtonOn, texKey, texGem, texGemHollow, texGemOver, texGemHollowOver, texWhite;
-        GUIStyle panelStyle, buttonStyle, buttonOnStyle, keyStyle, h1Style, h2Style, textStyle, textCenter, smallStyle, smallRight, valueStyle;
+        static Texture2D texSink, texRing, texPanel, texButton, texButtonHover, texButtonActive, texButtonOn, texKey, texGem, texGemHollow, texGemOver, texGemHollowOver, texFrame, texWhite;
+        GUIStyle panelStyle, frameStyle, buttonStyle, buttonOnStyle, keyStyle, h1Style, h2Style, textStyle, textCenter, smallStyle, smallRight, valueStyle;
 
         void InitUiKit()
         {
@@ -36,6 +36,9 @@ namespace JikkoToiro
 
             panelStyle = new GUIStyle { border = new RectOffset(14, 14, 14, 14) };
             panelStyle.normal.background = texPanel;
+            texFrame = GemIconArt.Frame(96, 10f, 7.5f, 40f);
+            frameStyle = new GUIStyle { border = new RectOffset(40, 40, 40, 40) };
+            frameStyle.normal.background = texFrame;
 
             buttonStyle = new GUIStyle
             {
@@ -119,6 +122,19 @@ namespace JikkoToiro
 
         // ---------------------------------------------------------------- 部品
         void Panel(Rect r) => GUI.Box(r, GUIContent.none, panelStyle);
+
+        /// <summary>大きな画面用: パネルに飾り枠(二重の金の線・角金具・四隅の宝石の鋲)を重ねる。</summary>
+        void FramePanel(Rect r)
+        {
+            Panel(r);
+            GUI.Box(r, GUIContent.none, frameStyle);
+        }
+
+        /// <summary>枠の上の中央に、ステージの宝石を紋章のように乗せる(上の縁にまたがる)。</summary>
+        static void FrameCrest(Rect r, Color c, float size = 52f)
+        {
+            GemIcon(new Rect(r.center.x - size * 0.5f, r.y - size * 0.46f, size, size), c);
+        }
 
         static void Bar(Rect r, Color c)
         {
@@ -609,7 +625,7 @@ namespace JikkoToiro
             var prev = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, a);
             var r = new Rect(w / 2f - 440f, h * 0.2f + slide, 880f, 210f);
-            Panel(r);
+            FramePanel(r);
             Bar(new Rect(r.x + 14f, r.y + 10f, r.width - 28f, 4f), uc);
             GemIcon(new Rect(r.x + 36f, r.y + 46f, 92f, 116f), GemData.ColorOf(g));
             GUI.Label(new Rect(r.x + 150f, r.y + 30f, r.width - 180f, 30f), "<color=#aaaaaa>STAGE</color>", smallStyle);
@@ -657,10 +673,11 @@ namespace JikkoToiro
 
             float pw = 940f, ph = allClear ? 600f : 560f;
             var r = new Rect(w / 2f - pw / 2f, h / 2f - ph / 2f + (1f - Juice.OutCubic(t / 0.35f)) * 40f, pw, ph);
-            Panel(r);
+            FramePanel(r);
             GUI.color = new Color(accent.r, accent.g, accent.b, fade);
             GUI.DrawTexture(new Rect(r.x + 14f, r.y + 10f, r.width - 28f, 4f), texWhite);
             GUI.color = new Color(1f, 1f, 1f, fade);
+            FrameCrest(r, allClear ? accent : GemData.ColorOf(g)); // 上の縁に、そのステージの宝石
 
             if (t > 0.15f)
                 DrawPopLabel(new Rect(r.x, r.y + 26f, r.width, 84f), allClear ? "全ステージクリア！" : "STAGE CLEAR!", big,
@@ -745,7 +762,7 @@ namespace JikkoToiro
 
             // 左: メニュー
             var m = new Rect(w / 2f - 480f, h / 2f - 320f, 380f, 640f);
-            Panel(m);
+            FramePanel(m);
             GUI.Label(new Rect(m.x, m.y + 18f, m.width, 56f), "PAUSE", h1Style);
             float bx = m.x + 30f, bw = m.width - 60f, bh = 58f, y = m.y + 92f, step = 70f;
             if (UiButton(new Rect(bx, y, bw, bh), "つづける (Esc)", true)) SetState(State.Playing);
@@ -768,7 +785,7 @@ namespace JikkoToiro
 
             // 右: いまのステージ
             var info = new Rect(m.xMax + 20f, m.y, 580f, 640f);
-            Panel(info);
+            FramePanel(info);
             Gem g = Current.paintGem;
             Color uc = GemData.UiColorOf(g);
             Bar(new Rect(info.x + 14f, info.y + 10f, info.width - 28f, 4f), uc);
@@ -822,7 +839,7 @@ namespace JikkoToiro
         void DrawControls(float w, float h, System.Action back)
         {
             var r = new Rect(w / 2f - 420f, h / 2f - 330f, 840f, 660f);
-            Panel(r);
+            FramePanel(r);
             GUI.Label(new Rect(r.x, r.y + 18f, r.width, 56f), "操作説明", h1Style);
             float y = r.y + 96f;
             for (int i = 0; i < ControlRows.GetLength(0); i++)
@@ -839,7 +856,7 @@ namespace JikkoToiro
         void DrawSettings(float w, float h, System.Action back)
         {
             var r = new Rect(w / 2f - 440f, h / 2f - 390f, 880f, 780f);
-            Panel(r);
+            FramePanel(r);
             GUI.Label(new Rect(r.x, r.y + 18f, r.width, 56f), "設定", h1Style);
             float y = r.y + 96f, lx = r.x + 70f, sx = r.x + 340f, sw = 330f, vx = r.x + 690f;
             bool changed = false;

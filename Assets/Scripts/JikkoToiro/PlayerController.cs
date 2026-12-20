@@ -384,18 +384,24 @@ namespace JikkoToiro
             ShowBeam(end, col);
             if (wand != null) wand.OnFire(paint, col);
             Juice.Fire(paint);
+            BeamFx.Muzzle(wand != null && wand.Muzzle != null ? wand.Muzzle.position : beam.GetPosition(0), ray.direction, col);
 
-            if (target == null) return;
+            if (target == null)
+            {
+                if (any) BeamFx.Touch(hit.point, hit.normal, col); // 塗れない壁など: 小さな光だけ
+                return;
+            }
             if (paint)
             {
-                if (!target.canPaint) { gm.Toast("これには塗れない"); Juice.Deny(); }
-                else if (target.gem != Gem.None) { gm.Toast("もう色が付いている。先に右クリックで脱色しよう"); Juice.Deny(); }
+                if (!target.canPaint) { gm.Toast("これには塗れない"); Juice.Deny(); BeamFx.Touch(hit.point, hit.normal, col, true); }
+                else if (target.gem != Gem.None) { gm.Toast("もう色が付いている。先に右クリックで脱色しよう"); Juice.Deny(); BeamFx.Touch(hit.point, hit.normal, col, true); }
                 else if (gm.Current.paintLimit != 0 && Paintable.CountByPlayer() >= Mathf.Max(0, gm.Current.paintLimit))
                 {
                     if (gm.Current.paintLimit < 0) gm.Toast("このステージでは塗れない。脱色ビームだけで進もう");
                     else if (!gm.Current.allowBleach) gm.Toast("ビームが残っていない。R でやり直そう");
                     else gm.Toast("ビームが残っていない。塗った物を脱色すると戻る");
                     Juice.Deny();
+                    BeamFx.Touch(hit.point, hit.normal, col, true);
                 }
                 else
                 {
@@ -403,16 +409,18 @@ namespace JikkoToiro
                     target.byPlayer = true;
                     target.Pulse();
                     Juice.PaintHit(hit.point, hit.normal, paintGem);
+                    BeamFx.PaintImpact(hit.point, hit.normal, col);
                 }
             }
             else
             {
-                if (target.gem == Gem.None) return;
-                if (!target.canBleach) { gm.Toast("これは脱色できない"); Juice.Deny(); return; }
+                if (target.gem == Gem.None) { BeamFx.Touch(hit.point, hit.normal, col); return; }
+                if (!target.canBleach) { gm.Toast("これは脱色できない"); Juice.Deny(); BeamFx.Touch(hit.point, hit.normal, col, true); return; }
                 Gem removed = target.gem;
                 target.SetGem(Gem.None);
                 target.Pulse();
                 Juice.BleachHit(hit.point, hit.normal, removed);
+                BeamFx.BleachImpact(hit.point, hit.normal, GemData.ColorOf(removed));
             }
         }
 

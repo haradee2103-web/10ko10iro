@@ -198,6 +198,53 @@ namespace JikkoToiro
             return tex;
         }
 
+        /// <summary>
+        /// 大きな画面(結果・メニュー・設定など)用の飾り枠(9 スライス用、中は透明)。Panel の上に重ねる。
+        /// Panel と同じ八角形の inset 内側に金の細い線、角の近く(corner 以内)だけ太くして角金具に見せる。
+        /// 四隅の切り口には少し大きな金の宝石の鋲(Panel の鋲の上に重なる)。
+        /// </summary>
+        public static Texture2D Frame(int n, float chamfer, float inset, float corner)
+        {
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color[n * n];
+            const float k2 = 0.70710678f;
+            var studC = new[]
+            {
+                new Vector2(chamfer * 0.5f + 1.2f, chamfer * 0.5f + 1.2f), new Vector2(n - chamfer * 0.5f - 1.2f, chamfer * 0.5f + 1.2f),
+                new Vector2(chamfer * 0.5f + 1.2f, n - chamfer * 0.5f - 1.2f), new Vector2(n - chamfer * 0.5f - 1.2f, n - chamfer * 0.5f - 1.2f),
+            };
+            for (int row = 0; row < n; row++)
+                for (int x = 0; x < n; x++)
+                {
+                    float fx = x + 0.5f, fy = n - (row + 0.5f);
+                    float d = Mathf.Min(Mathf.Min(Mathf.Min(fx, fy), Mathf.Min(n - fx, n - fy)),
+                              Mathf.Min(Mathf.Min((fx + fy - chamfer) * k2, (n - fx + fy - chamfer) * k2),
+                                        Mathf.Min((fx + n - fy - chamfer) * k2, (n - fx + n - fy - chamfer) * k2)));
+                    float cd = Mathf.Min(Mathf.Min(fx + fy, n - fx + fy), Mathf.Min(fx + n - fy, n - fx + n - fy));
+                    bool nearCorner = cd < corner;
+                    float thick = nearCorner ? 2.6f : 1f;
+                    float line = Mathf.Clamp01(thick * 0.5f + 0.5f - Mathf.Abs(d - inset)) * (nearCorner ? 1f : 0.7f);
+
+                    float t = 1f - fy / n;
+                    var gold = new Color(0.72f + 0.28f * t, 0.50f + 0.40f * t, 0.16f + 0.39f * t);
+                    Color c = new Color(gold.r, gold.g, gold.b, line);
+
+                    foreach (var sc in studC)
+                    {
+                        float r = Mathf.Abs(fx - sc.x) + Mathf.Abs(fy - sc.y);
+                        float sa = Mathf.Clamp01(5.2f - r + 0.5f);
+                        if (sa <= 0f) continue;
+                        bool lit = fx < sc.x || fy < sc.y, top = fx < sc.x && fy < sc.y;
+                        var sCol = top ? Color.white : lit ? new Color(1f, 0.92f, 0.62f) : new Color(0.78f, 0.60f, 0.25f);
+                        c = Over(c, sCol, sa);
+                    }
+                    px[row * n + x] = c.a <= 0f ? Color.clear : c;
+                }
+            tex.SetPixels(px);
+            tex.Apply();
+            return tex;
+        }
+
         /// <summary>c の上に rgb を不透明度 a で重ねる。</summary>
         static Color Over(Color c, Color rgb, float a)
         {
