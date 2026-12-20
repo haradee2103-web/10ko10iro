@@ -33,8 +33,11 @@ namespace JikkoToiro
         Vector3 extVel;
         Vector3 windAccum;
         LineRenderer beam, beamCore;
+        WandView wand;      // 手元のワンド(ビームは先端の宝石から出る)
+        bool wandTried;
         Material beamMat, beamCoreMat;
         float beamTimer;
+        bool beamShader;    // JikkoToiro/Beam シェーダーで描く(芯・らせん・流れる模様は1本で描ける)
         const float BeamTime = 0.2f;
 
         // カメラ演出(揺れ・反動・歩きの揺れ・着地の沈み込み)
@@ -72,8 +75,11 @@ namespace JikkoToiro
             var bgo = new GameObject("Beam");
             bgo.transform.SetParent(transform, false);
             beam = bgo.AddComponent<LineRenderer>();
-            beamMat = Mat.MakeUnlit(Color.white, true);
+            var beamShaderAsset = Resources.Load<Shader>("JikkoToiroBeam");
+            beamShader = beamShaderAsset != null && beamShaderAsset.isSupported;
+            beamMat = beamShader ? new Material(beamShaderAsset) : Mat.MakeUnlit(Color.white, true);
             beam.sharedMaterial = beamMat;
+            beam.textureMode = LineTextureMode.Stretch; // シェーダーの uv.x = 根元 0 → 先 1
             beam.positionCount = 2;
             beam.widthMultiplier = 0.16f;
             beam.widthCurve = new AnimationCurve(new Keyframe(0f, 0.35f), new Keyframe(1f, 1f)); // 先に行くほど太く
@@ -176,6 +182,7 @@ namespace JikkoToiro
 
         void Update()
         {
+            if (!wandTried && cam != null) { wandTried = true; wand = WandView.Create(cam, this); }
             float dt = Time.deltaTime;
             var kb = Keyboard.current;
             var mouse = Mouse.current;
@@ -275,7 +282,7 @@ namespace JikkoToiro
                 c.a = k;
                 Mat.SetColor(beamMat, c);
                 Mat.SetColor(beamCoreMat, new Color(1f, 1f, 1f, k));
-                beam.widthMultiplier = 0.2f * k * k + 0.02f;
+                beam.widthMultiplier = beamShader ? 0.34f * k * k + 0.03f : 0.2f * k * k + 0.02f;
                 beamCore.widthMultiplier = 0.06f * k;
                 if (beamTimer <= 0f) beam.enabled = beamCore.enabled = false;
             }
@@ -375,6 +382,7 @@ namespace JikkoToiro
             Gem paintGem = gm.PaintGem;
             Color col = paint ? GemData.ColorOf(paintGem) : new Color(0.95f, 0.95f, 0.95f);
             ShowBeam(end, col);
+            if (wand != null) wand.OnFire(paint, col);
             Juice.Fire(paint);
 
             if (target == null) return;
@@ -411,7 +419,9 @@ namespace JikkoToiro
 
         void ShowBeam(Vector3 end, Color c)
         {
-            Vector3 start = cam.transform.position + cam.transform.right * 0.25f - cam.transform.up * 0.2f + cam.transform.forward * 0.3f;
+            Vector3 start = wand != null && wand.Muzzle != null
+                ? wand.Muzzle.position
+                : cam.transform.position + cam.transform.right * 0.25f - cam.transform.up * 0.2f + cam.transform.forward * 0.3f;
             beam.SetPosition(0, start);
             beam.SetPosition(1, end);
             beamCore.SetPosition(0, start);
@@ -419,9 +429,11 @@ namespace JikkoToiro
             c.a = 1f;
             Mat.SetColor(beamMat, c);
             Mat.SetColor(beamCoreMat, Color.white);
-            beam.widthMultiplier = 0.22f;
+            beam.widthMultiplier = beamShader ? 0.36f : 0.22f;
             beamCore.widthMultiplier = 0.06f;
-            beam.enabled = beamCore.enabled = true;
+            if (beamShader) beamMat.SetFloat("_Length", Vector3.Distance(start, end));
+            beam.enabled = true;
+            beamCore.enabled = !beamShader; // シェーダーで描く時は芯もシェーダーが描く
             beamTimer = BeamTime;
             Juice.BeamTrail(start, end, c);
         }
