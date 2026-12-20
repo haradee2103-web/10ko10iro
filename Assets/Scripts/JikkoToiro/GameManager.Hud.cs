@@ -28,7 +28,7 @@ namespace JikkoToiro
         static void InitHudSprites()
         {
             if (sprPanel != null) return;
-            var tPanel = MakeRound(48, 12, new Color(0.05f, 0.05f, 0.08f, 0.84f), new Color(1f, 1f, 1f, 0.16f), 2);
+            var tPanel = GemIconArt.Panel(48, 10f, new Color(0.05f, 0.05f, 0.08f, 0.86f), 0.85f, 0.10f, true); // 宝石風の枠(IMGUI と同じ)
             sprPanel = Sprite.Create(tPanel, new Rect(0, 0, 48, 48), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(14, 14, 14, 14));
             var tSink = MakeRound(32, 8, Color.white, Color.white, 0);
             sprSink = Sprite.Create(tSink, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(9, 9, 9, 9));

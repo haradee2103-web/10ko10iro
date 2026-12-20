@@ -21,11 +21,11 @@ namespace JikkoToiro
         {
             if (panelStyle != null) return;
             texWhite = Tex(Color.white);
-            texPanel = MakeRound(48, 12, new Color(0.05f, 0.05f, 0.08f, 0.84f), new Color(1f, 1f, 1f, 0.16f), 2);
-            texButton = MakeRound(48, 10, new Color(0.12f, 0.12f, 0.17f, 0.95f), new Color(1f, 1f, 1f, 0.20f), 2);
-            texButtonHover = MakeRound(48, 10, new Color(0.22f, 0.22f, 0.31f, 0.97f), new Color(1f, 1f, 1f, 0.55f), 2);
-            texButtonActive = MakeRound(48, 10, new Color(0.32f, 0.32f, 0.44f, 1f), new Color(1f, 1f, 1f, 0.8f), 2);
-            texButtonOn = MakeRound(48, 10, new Color(0.30f, 0.26f, 0.12f, 0.97f), new Color(1f, 0.85f, 0.4f, 0.9f), 2);
+            texPanel = GemIconArt.Panel(48, 10f, new Color(0.05f, 0.05f, 0.08f, 0.86f), 0.85f, 0.10f, true); // 宝石風の枠(角を切った八角形 + 金の縁 + 四隅の鋲)
+            texButton = GemIconArt.Panel(48, 9f, new Color(0.12f, 0.12f, 0.17f, 0.95f), 0.45f, 0.06f, false);
+            texButtonHover = GemIconArt.Panel(48, 9f, new Color(0.22f, 0.22f, 0.31f, 0.97f), 0.85f, 0.14f, false);
+            texButtonActive = GemIconArt.Panel(48, 9f, new Color(0.32f, 0.32f, 0.44f, 1f), 1f, 0.22f, false);
+            texButtonOn = GemIconArt.Panel(48, 9f, new Color(0.30f, 0.26f, 0.12f, 0.97f), 1f, 0.18f, true);
             texKey = MakeRound(32, 7, new Color(1f, 1f, 1f, 0.10f), new Color(1f, 1f, 1f, 0.55f), 2);
             texGem = MakeGem(64, false);
             texRing = MakeRingTex(96, 3.5f);
