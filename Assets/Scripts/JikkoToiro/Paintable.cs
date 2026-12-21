@@ -372,6 +372,9 @@ namespace JikkoToiro
             var rr = ring.GetComponent<Renderer>();
             rr.sharedMaterial = Mat.MakeUnlit(col, true);
             rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // ふちの線(と、オニキスは内側へ流れる矢印)をくっきり重ねる
+            Color line = e == Gem.Onyx ? new Color(0.75f, 0.5f, 1f) : new Color(1f, 0.97f, 0.92f);
+            RangeRing.Attach(ring, ring.transform.position, r, line, e == Gem.Onyx);
         }
 
         void SpawnIce()
@@ -514,7 +517,7 @@ namespace JikkoToiro
                 // 近くでは力を弱める: 片方の板に張り付きかけても反対側の板が勝ち、どちらから塗っても真ん中で止まる
                 float k = onyxFalloff > 0.01f ? Mathf.Clamp01(dist / onyxFalloff) : 1f;
                 r.AddForce(d / dist * onyxAccel * k, ForceMode.Acceleration);
-                OnyxPulled.Mark(r); // 引かれている間は滑りやすく(壁や床に押し付けられても止まらないように)
+                OnyxPulled.Mark(r, c); // 引かれている間は滑りやすく、中心へ向かう線を出す
             }
         }
 

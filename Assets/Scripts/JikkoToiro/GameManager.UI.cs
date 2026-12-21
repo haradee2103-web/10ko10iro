@@ -717,9 +717,11 @@ namespace JikkoToiro
             {
                 if (allClear)
                 {
-                    float bx = r.center.x - (bw * 2f + gap) / 2f;
+                    int n = PlayLog.HasForm ? 3 : 2;
+                    float bx = r.center.x - (bw * n + gap * (n - 1)) / 2f;
                     if (UiButton(new Rect(bx, by, bw, bhh), "タイトルへ (Enter)")) EnterTitle();
                     if (UiButton(new Rect(bx + bw + gap, by, bw, bhh), "ステージ選択 (Esc)")) EnterSelect();
+                    if (PlayLog.HasForm && UiButton(new Rect(bx + (bw + gap) * 2f, by, bw, bhh), "感想を送る", true)) PlayLog.OpenForm(StageName);
                 }
                 else
                 {
@@ -761,7 +763,9 @@ namespace JikkoToiro
             }
 
             // 左: メニュー
-            var m = new Rect(w / 2f - 480f, h / 2f - 320f, 380f, 640f);
+            // 感想を送るボタンがある時は、ボタン1つ分だけ縦に長くする
+            float ph = PlayLog.HasForm ? 710f : 640f;
+            var m = new Rect(w / 2f - 480f, h / 2f - ph / 2f, 380f, ph);
             FramePanel(m);
             GUI.Label(new Rect(m.x, m.y + 18f, m.width, 56f), "PAUSE", h1Style);
             float bx = m.x + 30f, bw = m.width - 60f, bh = 58f, y = m.y + 92f, step = 70f;
@@ -782,9 +786,14 @@ namespace JikkoToiro
             if (UiButton(new Rect(bx, y, bw, bh), "ステージ選択へ")) EnterSelect();
             y += step;
             if (UiButton(new Rect(bx, y, bw, bh), "タイトルへ")) EnterTitle();
+            if (PlayLog.HasForm)
+            {
+                y += step;
+                if (UiButton(new Rect(bx, y, bw, bh), "感想を送る")) PlayLog.OpenForm(StageName);
+            }
 
             // 右: いまのステージ
-            var info = new Rect(m.xMax + 20f, m.y, 580f, 640f);
+            var info = new Rect(m.xMax + 20f, m.y, 580f, ph);
             FramePanel(info);
             Gem g = Current.paintGem;
             Color uc = GemData.UiColorOf(g);
@@ -886,6 +895,7 @@ namespace JikkoToiro
             SliderRow("効果音", ref GameSettings.SfxVolume, 0f, 1f, $"{GameSettings.SfxVolume * 100f:0}%");
             SliderRow("環境音", ref GameSettings.AmbientVolume, 0f, 1f, $"{GameSettings.AmbientVolume * 100f:0}%");
             SliderRow("画面の揺れ・フラッシュ", ref GameSettings.EffectStrength, 0f, 1f, $"{GameSettings.EffectStrength * 100f:0}%");
+            ToggleRow("歩くときの揺れ", ref GameSettings.HeadBob);
             ToggleRow("タイムを表示", ref GameSettings.ShowTimer);
             bool full = Screen.fullScreen;
             ToggleRow("全画面", ref full);

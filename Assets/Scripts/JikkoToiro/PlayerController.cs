@@ -115,6 +115,7 @@ namespace JikkoToiro
             bobAmount = Mathf.MoveTowards(bobAmount, target, dt * 4f);
             bobPhase += dt * speed * 1.9f;
             Vector3 bob = new Vector3(Mathf.Cos(bobPhase) * 0.008f, Mathf.Abs(Mathf.Sin(bobPhase)) * 0.018f, 0f) * bobAmount;
+            if (!GameSettings.HeadBob) bob = Vector3.zero; // 設定「歩くときの揺れ」(酔いやすい人向け)
 
             cam.transform.localPosition = camBase + bob + Juice.CamOffset;
             cam.transform.localRotation = Quaternion.Euler(pitch - Juice.CamPitch, 0f, Juice.CamRoll);
@@ -409,6 +410,7 @@ namespace JikkoToiro
                     target.byPlayer = true;
                     target.Pulse();
                     Juice.PaintHit(hit.point, hit.normal, paintGem);
+                    gm.NotePaint();
                     BeamFx.PaintImpact(hit.point, hit.normal, col);
                 }
             }
@@ -420,6 +422,7 @@ namespace JikkoToiro
                 target.SetGem(Gem.None);
                 target.Pulse();
                 Juice.BleachHit(hit.point, hit.normal, removed);
+                gm.NoteBleach();
                 BeamFx.BleachImpact(hit.point, hit.normal, GemData.ColorOf(removed));
             }
         }

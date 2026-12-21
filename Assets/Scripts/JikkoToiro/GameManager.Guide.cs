@@ -37,7 +37,9 @@ namespace JikkoToiro
                 stageTime = 0f;
                 retries = 0;
                 stuckToastShown = false;
+                PlayLog.Started(stageIndex);
             }
+            BeginCoach();
 
             // 目標(複製側の仕掛けを指すよう、複製した StageInfo から読む)
             objectives.Clear();
@@ -60,10 +62,57 @@ namespace JikkoToiro
             if (goal != null) GoalBeacon.Create(stageRoot, goal, GemData.ColorOf(Current.paintGem));
         }
 
+        // ---------------------------------------------------------------- 最初のステージの操作の案内
+        // 初めて遊ぶ人に、最初のステージで2つだけ体で覚えてもらう:
+        //   1. 左クリックで宝石の色を塗る(塗った物に宝石の力が付く)
+        //   2. 右クリックで色を抜く。抜くとビーム残が1つ戻る
+        // 他のお知らせが出ている間は邪魔しない。最後まで進むか、最初のステージをクリアしたら、もう出さない。
+        const string CoachKey = "jikko_coach_done";
+        int coachStep = -1; // -1: 出さない / 0: 塗る / 1: 抜く
+
+        void BeginCoach()
+        {
+            coachStep = stageIndex == 0 && PlayerPrefs.GetInt(CoachKey, 0) == 0 ? 0 : -1;
+        }
+
+        void TickCoach()
+        {
+            if (coachStep < 0 || toastTimer > 0.4f) return; // 他のお知らせを優先
+            toast = coachStep == 0
+                ? "左クリック: 宝石の色を塗る(塗った物に宝石の力が付く)"
+                : "右クリック: 塗った色を抜く(抜くとビーム残が1つ戻る)";
+            toastTimer = 0.4f;
+        }
+
+        /// <summary>プレイヤーが色を塗れた時(PlayerController)。</summary>
+        public void NotePaint()
+        {
+            if (coachStep != 0) return;
+            if (Current.allowBleach) coachStep = 1;
+            else FinishCoach();
+        }
+
+        /// <summary>プレイヤーが色を抜けた時(PlayerController)。</summary>
+        public void NoteBleach()
+        {
+            if (coachStep != 1) return;
+            FinishCoach();
+            Toast("色を抜くと、ビーム残が戻る！");
+            toastTimer = 3f;
+        }
+
+        void FinishCoach()
+        {
+            coachStep = -1;
+            PlayerPrefs.SetInt(CoachKey, 1);
+            PlayerPrefs.Save();
+        }
+
         /// <summary>やり直し(R キー・ポーズのボタン)。</summary>
         void RetryStage()
         {
             retries++;
+            PlayLog.Retried(stageIndex);
             StartStage(stageIndex);
         }
 
@@ -77,6 +126,7 @@ namespace JikkoToiro
                 return;
             }
             hintLevel++;
+            PlayLog.Hint(stageIndex, hintLevel);
             Juice.UiClick();
         }
 
@@ -84,6 +134,8 @@ namespace JikkoToiro
         void TickGuide()
         {
             stageTime += Time.deltaTime;
+            PlayLog.AddTime(stageIndex, Time.deltaTime);
+            TickCoach();
             if (!stuckToastShown && hintLevel == 0 && hints.Count > 0 && (stageTime >= StuckTime || retries >= StuckRetries))
             {
                 stuckToastShown = true;

@@ -217,6 +217,7 @@ namespace JikkoToiro
             else player.Teleport(spawnPos, spawnYaw);
             Toast(message);
             Juice.Respawned();
+            PlayLog.Fell(stageIndex);
         }
 
         public void OnGoal()
@@ -224,6 +225,8 @@ namespace JikkoToiro
             if (state != State.Playing) return;
             PlayerPrefs.SetInt($"jikko_clear_{stageIndex}", 1);
             RecordResult();
+            PlayLog.Cleared(stageIndex, attemptTime);
+            if (stageIndex == 0) FinishCoach(); // 最初のステージをクリアしたら、操作の案内はもう出さない
             PlayerPrefs.Save();
             clearTime = Time.unscaledTime;
             Juice.StageClear(Current.paintGem, player.cam != null ? player.cam.transform : player.transform);

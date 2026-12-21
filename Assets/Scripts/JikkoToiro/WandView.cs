@@ -180,7 +180,7 @@ namespace JikkoToiro
             float speed = cc != null ? new Vector2(cc.velocity.x, cc.velocity.z).magnitude : 0f;
             bool grounded = cc != null && cc.isGrounded;
             if (grounded && speed > 0.5f) bobPhase += dt * speed * 1.6f;
-            float bobAmt = grounded ? Mathf.Clamp01(speed / 5f) * 0.006f : 0f;
+            float bobAmt = grounded && GameSettings.HeadBob ? Mathf.Clamp01(speed / 5f) * 0.006f : 0f;
             Vector3 bob = new Vector3(Mathf.Cos(bobPhase) * bobAmt * 0.6f, Mathf.Abs(Mathf.Sin(bobPhase)) * bobAmt, 0f);
 
             float s = Mathf.Lerp(0.4f, 1f, GameSettings.EffectStrength);
